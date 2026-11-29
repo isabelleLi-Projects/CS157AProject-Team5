@@ -26,7 +26,7 @@ export default function SuggestSpotForm({ onClose }: { onClose: () => void }) {
         setCoordinates(`${position.coords.latitude.toFixed(6)}, ${position.coords.longitude.toFixed(6)}`)
         setTouched(true)
         setLocationNote('')
-      }, 
+      },
       (error) => {
         console.error("Location error:", error.code, error.message);
         setLocationNote('Location is off. Allow location access or type the coordinates.')
@@ -43,7 +43,8 @@ export default function SuggestSpotForm({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/40 p-4">
       <form
         method="post"
-        action={`${window.studyFinderContext ?? ''}/suggest-spot.jsp`}
+        encType="multipart/form-data"
+        action={`${window.studyFinderContext ?? ''}/suggest-spot`}
         onSubmit={(event) => {
           if (coordError) {
             event.preventDefault()
@@ -107,37 +108,62 @@ export default function SuggestSpotForm({ onClose }: { onClose: () => void }) {
               aria-invalid={touched && Boolean(coordError)}
               className="search-input mt-1 p-3"
             />
-            
-               <button
-                type="button"
-                onClick={() => {
-                  console.log('Button clicked');
-                  useMyLocation();
-                }}
-                className="btn-link mt-1 block text-xs"
-              >
-                Use my current location
-              </button>
 
-              {touched && coordError && (
-                <span role="alert" className="mt-1 block text-xs text-[#b83c2a]">
-                  {coordError}
-                </span>
-              )}
+            <button
+              type="button"
+              onClick={() => {
+                console.log('Button clicked');
+                useMyLocation();
+              }}
+              className="btn-link mt-1 block text-xs"
+            >
+              Use my current location
+            </button>
 
-              {locationNote && (
-                <span className="mt-1 block text-xs text-muted">
-                  {locationNote}
-                </span>
-              )}
+            {touched && coordError && (
+              <span role="alert" className="mt-1 block text-xs text-[#b83c2a]">
+                {coordError}
+              </span>
+            )}
+
+            {locationNote && (
+              <span className="mt-1 block text-xs text-muted">
+                {locationNote}
+              </span>
+            )}
 
           </label>
+          <label className="text-sm font-medium text-main sm:col-span-2"></label>
           <label className="text-sm font-medium text-main sm:col-span-2">
             Description (optional)
             <textarea name="description" maxLength={255} rows={3} placeholder="What is it like to study here?" className="search-input mt-1 resize-none p-3" />
           </label>
+          <div className="sm:col-span-2">
+            <label className="text-sm font-medium text-main">
+              Spot photo (optional)
+
+              <div className="mt-2 rounded-xl border-2 border-dashed border-green-700 bg-green-50 p-5">
+                <p className="text-sm text-main font-medium mb-2">
+                  📷 Upload a photo of the study spot
+                </p>
+
+                <input
+                  type="file"
+                  name="photo"
+                  accept="image/jpeg,image/png"
+                  className="block w-full text-sm text-main"
+                />
+
+                <p className="text-xs text-muted mt-2">
+                  JPG or PNG, up to 5 MB.
+                  A photo helps other students know what to expect.
+                </p>
+              </div>
+            </label>
+          </div>
           <fieldset className="sm:col-span-2">
             <legend className="text-sm font-medium text-main">Amenities</legend>
+
             <div className="mt-1 grid grid-cols-2 gap-2 text-sm">
               {amenityNames.map((amenity) => (
                 <label key={amenity}>

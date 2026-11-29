@@ -17,6 +17,7 @@ type AdminRow = {
   active?: boolean // present when the admin can make this row active/inactive
   details?: string // extra line shown under a row (Suggested Spots)
   img?: string // photo file name (Student Photos)
+  photoPath?: string // photo uploaded with a suggested study spot
 }
 
 // What a Deactivate/Reactivate button changes, and which tab to come back to.
@@ -190,7 +191,31 @@ function SuggestionList({ rows }: { rows: AdminRow[] }) {
             <p className="text-sm font-medium text-main">{row.label}</p>
             <p className="text-xs text-muted">{row.secondary}</p>
             {row.details && <p className="mt-1 text-xs text-secondary">{row.details}</p>}
-            <p className="mt-1 text-xs text-muted">{row.meta}</p>
+
+            {row.photoPath && (
+              <div className="mt-3">
+                <p className="text-xs font-medium text-main mb-2">
+                  Student's uploaded photo
+                </p>
+
+                <a
+                  href={`${window.studyFinderContext ?? ''}/assets/study_spots/${encodeURIComponent(row.photoPath)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <img
+                    src={`${window.studyFinderContext ?? ''}/assets/study_spots/${encodeURIComponent(row.photoPath)}`}
+                    alt={`Photo of ${row.label}`}
+                    className="w-full max-w-sm max-h-64 object-contain rounded-xl border border-[#e2ddd5]"
+                    loading="lazy"
+                  />
+                </a>
+
+                <p className="text-xs text-muted mt-1">
+                  Click the photo to view full size.
+                </p>
+              </div>
+            )}
           </div>
           <div className="flex shrink-0 gap-2">
             {(['approve', 'reject'] as const).map((decision) => (

@@ -44,20 +44,22 @@ public class SpotSuggestionDAO {
     }
 
     /**
-     * Saves a student's suggestion as a hidden spot (is_active = 0, status 'pending'),
+     * Saves a student's suggestion as a hidden spot (is_active = 0, status
+     * 'pending'),
      * its amenities, and an activity log row, in one transaction.
      *
      * @return null on success, otherwise a message to show the student
      */
     public String createSuggestion(int studentId, String name, int buildingId, String location, String accessType,
-            int capacity, double latitude, double longitude, String description, List<String> amenityNames)
+            int capacity, double latitude, double longitude, String description, List<String> amenityNames,
+            String photoPath)
             throws SQLException {
         String studentSql = "SELECT user_id FROM students WHERE user_id = ?";
         String pendingSql = "SELECT COUNT(*) AS pending FROM study_spots "
                 + "WHERE suggested_by = ? AND suggestion_status = 'pending'";
         String insertSpot = "INSERT INTO study_spots (building_id, spot_name, location_details, access_type, capacity, "
-                + "description, is_active, created_at, latitude, longitude, suggested_by, suggestion_status) "
-                + "VALUES (?, ?, ?, ?, ?, ?, 0, NOW(), ?, ?, ?, 'pending')";
+                + "description, is_active, created_at, latitude, longitude, suggested_by, suggestion_status, photo_path) "
+                + "VALUES (?, ?, ?, ?, ?, ?, 0, NOW(), ?, ?, ?, 'pending', ?)";
         String insertProvides = "INSERT INTO provides (spot_id, amenity_id) "
                 + "SELECT ?, amenity_id FROM amenities WHERE amenity_name = ? AND is_active = 1";
         String insertLog = "INSERT INTO activity_logs (user_id, action_type, target_type, target_id, details, created_at) "
@@ -97,11 +99,13 @@ public class SpotSuggestionDAO {
                 spotStmt.setDouble(7, latitude);
                 spotStmt.setDouble(8, longitude);
                 spotStmt.setInt(9, studentId);
+                spotStmt.setString(10, photoPath);
                 spotStmt.executeUpdate();
 
                 int spotId;
                 try (ResultSet keys = spotStmt.getGeneratedKeys()) {
-                    if (!keys.next()) throw new SQLException("New study spot id was not returned");
+                    if (!keys.next())
+                        throw new SQLException("New study spot id was not returned");
                     spotId = keys.getInt(1);
                 }
 
@@ -127,9 +131,12 @@ public class SpotSuggestionDAO {
         }
     }
 
-    /** Suggestions waiting for an administrator, newest first, with who suggested them and their amenities. */
+    /**
+     * Suggestions waiting for an administrator, newest first, with who suggested
+     * them and their amenities.
+     */
     public List<Map<String, Object>> getPendingSuggestions() throws SQLException {
-        String sql = "SELECT s.spot_id id, s.spot_name label, "
+        String sql = "SELECT s.spot_id id, s.spot_name label, s.photo_path photoPath, "
                 + "CONCAT(COALESCE(b.acronym, 'Outdoor'), ' · ', s.location_details) secondary, "
                 + "CONCAT('Suggested by ', u.full_name, ' on ', DATE_FORMAT(s.created_at, '%Y-%m-%d %H:%i')) meta, "
                 + "CONCAT_WS(' | ', s.access_type, CONCAT('Seats ', s.capacity), "
@@ -158,7 +165,8 @@ public class SpotSuggestionDAO {
 
     /**
      * Approves or rejects a pending suggestion in one transaction.
-     * Approve: the spot goes live, reuses its building's photo if it has none, and the
+     * Approve: the spot goes live, reuses its building's photo if it has none, and
+     * the
      * student earns APPROVAL_POINTS. Reject: the spot stays hidden.
      *
      * @return false when the spot is not a pending suggestion
@@ -203,7 +211,8 @@ public class SpotSuggestionDAO {
                     if ((photoPath == null || photoPath.isBlank()) && buildingId != null) {
                         photoStmt.setInt(1, buildingId);
                         try (ResultSet rs = photoStmt.executeQuery()) {
-                            if (rs.next()) photoPath = rs.getString("photo_path");
+                            if (rs.next())
+                                photoPath = rs.getString("photo_path");
                         }
                     }
                     approveStmt.setString(1, photoPath);

@@ -50,6 +50,7 @@
             // Photo file name for the Student Photos tab.
             if (row.get("img") != null) json.append(",img:\"").append(js(String.valueOf(row.get("img")))).append("\"");
             if (row.get("details") != null) json.append(",details:\"").append(js(String.valueOf(row.get("details")))).append("\"");
+            if (row.get("photoPath") != null) json.append(",photoPath:\"").append(js(String.valueOf(row.get("photoPath")))).append("\"");
             if (row.get("active") != null) json.append(",active:").append(String.valueOf(row.get("active")).matches("1|true"));
             json.append('}');
         }
@@ -116,7 +117,7 @@
 %>
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><title>StudyFinder Study Spots</title>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/index-kyKOs7am.css"></head>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/index-DAj4MwDm.css"></head>
 <body>
 <% if (databaseError != null) { %><p style="padding:1rem;color:#9b1c1c;"><%= databaseError %></p><% } %>
 <div id="root"></div>
@@ -217,5 +218,5 @@ window.activityLogs = [<% for (int i=0;i<activityLogs.size();i++) { Map<String,O
 window.verifications = [<% for (int i=0;i<verifications.size();i++) { Map<String,Object> row=verifications.get(i); %>{reportId:<%= row.get("report_id") %>,userId:<%= row.get("user_id") %>,result:"<%= js((String) row.get("result")) %>"}<%= i+1<verifications.size()?",":"" %><% } %>];
 </script>
 
-<script type="module" src="${pageContext.request.contextPath}/assets/index-CFV_eMGx.js"></script>
+<script type="module" src="${pageContext.request.contextPath}/assets/index-KfSOjGCQ.js"></script>
 </body></html>
