@@ -39,16 +39,34 @@ type AdminDashboardData = {
 }
 type AdminBuilding = {
   id: number
-  acronym: string // doesn't dropdown display name 
+  acronym: string // doesn't dropdown display name
   name: string
   photoUrl?: string // photo of another spot in this building ("" if none)
+  latitude?: number | '' // the building's own location, for autofill ("" if not set)
+  longitude?: number | ''
   hours?: Record<string, [string, string]> // saved building_hours, e.g. Monday: ["07:00", "01:00"]
+}
+
+// Everything the admin Edit form needs for one study spot (window.adminSpotDetails, one per data.spots row).
+export type AdminSpotDetail = {
+  id: number
+  spotName: string
+  buildingId: number | null
+  locationDetails: string
+  accessType: string
+  capacity: number
+  latitude: number
+  longitude: number
+  photoPath: string
+  description: string
+  amenities: string[]
 }
 
 declare global {
   interface Window {
     adminDashboard?: AdminDashboardData
     adminBuildings?: AdminBuilding[]
+    adminSpotDetails?: AdminSpotDetail[]
     adminMessage?: string
     adminError?: string
     adminTab?: string
@@ -138,9 +156,9 @@ function Panel({ title, action, onAction, children }: { title: string; action: s
   return <section className="surface-background standard-border rounded-2xl p-5"><div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-display text-xl text-main">{title}</h2><button onClick={onAction} className="btn-link text-xs">{action}</button></div>{children}</section>
 }
 
-function ActivityList({ rows, showStatus = false, toggle }: { rows: AdminRow[]; showStatus?: boolean; toggle?: ToggleTarget }) {
+function ActivityList({ rows, showStatus = false, toggle, onEdit }: { rows: AdminRow[]; showStatus?: boolean; toggle?: ToggleTarget; onEdit?: (id: number) => void }) {
   if (!rows.length) return <EmptyState title="Nothing to display" text="New activity will appear here." />
-  return <div className="divide-y divide-[#e2ddd5]">{rows.map((row) => <div key={`${row.id}-${row.label}`} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"><div className="min-w-0"><p className={`truncate text-sm font-medium ${row.active === false ? 'text-muted line-through' : 'text-main'}`}>{row.label}</p><p className="truncate text-xs text-muted">{row.secondary} · {row.meta}</p></div><div className="flex shrink-0 items-center gap-2">{showStatus && row.status && <span className={`rounded-full px-2 py-1 text-[11px] font-semibold ${row.active === false ? 'bg-[#f6dcd7] text-[#8c2418]' : 'bg-[#d1ead9] text-[#2d5a3d]'}`}>{row.status}</span>}{toggle && row.active !== undefined && <ActiveToggle row={row} target={toggle} />}</div></div>)}</div>
+  return <div className="divide-y divide-[#e2ddd5]">{rows.map((row) => <div key={`${row.id}-${row.label}`} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"><div className="min-w-0"><p className={`truncate text-sm font-medium ${row.active === false ? 'text-muted line-through' : 'text-main'}`}>{row.label}</p><p className="truncate text-xs text-muted">{row.secondary} · {row.meta}</p></div><div className="flex shrink-0 items-center gap-2">{showStatus && row.status && <span className={`rounded-full px-2 py-1 text-[11px] font-semibold ${row.active === false ? 'bg-[#f6dcd7] text-[#8c2418]' : 'bg-[#d1ead9] text-[#2d5a3d]'}`}>{row.status}</span>}{onEdit && <button type="button" className="btn-secondary px-3 py-1 text-xs" onClick={() => onEdit(row.id)}>Edit</button>}{toggle && row.active !== undefined && <ActiveToggle row={row} target={toggle} />}</div></div>)}</div>
 }
 
 // Photos students added, with Hide / Show.
@@ -262,6 +280,13 @@ function EmptyState({ title, text }: { title: string; text: string }) {
 }
 
 function AdminSection({ tab, data }: { tab: AdminTab; data: AdminDashboardData }) {
+  // A spot picked from "Existing study spots" to edit (Add Study Spot tab only); cleared when the admin leaves the tab.
+  const [editingSpotId, setEditingSpotId] = useState<number | null>(null)
+  useEffect(() => {
+    if (tab !== 'Add Study Spot') setEditingSpotId(null)
+  }, [tab])
+  const editing = editingSpotId == null ? undefined : (window.adminSpotDetails ?? []).find((spot) => spot.id === editingSpotId)
+
   const titles: Record<AdminTab, string> = { Dashboard: 'Dashboard', 'Add Study Spot': 'Manage study spots', 'Suggested Spots': 'Spots suggested by students', 'Student Photos': 'Photos added by students', 'Reported Students': 'Reported students', 'Add Rewards': 'Manage rewards', Reports: 'Reports', Reviews: 'Reviews', 'All Users': 'All users', 'Historical Trends': 'Historical trends' }
   const rows = tab === 'Reports' ? data.reports : tab === 'Reviews' ? data.reviews : tab === 'Reported Students' ? data.activityLogs : tab === 'All Users' ? data.users : []
   if (tab === 'Historical Trends') {
@@ -269,5 +294,5 @@ function AdminSection({ tab, data }: { tab: AdminTab; data: AdminDashboardData }
   }
   // Tabs whose rows can be made active/inactive.
   const toggle: ToggleTarget | undefined = tab === 'Reports' ? { type: 'report', tab } : tab === 'Reviews' ? { type: 'review', tab } : tab === 'All Users' ? { type: 'student', tab } : undefined
-  return <section><div className="mb-6"><p className="text-sm text-muted">Administration</p><h1 className="font-display text-3xl text-main">{titles[tab]}</h1></div><div className="surface-background standard-border rounded-2xl p-5">{tab === 'Add Study Spot' ? <SpotForm /> : tab === 'Suggested Spots' ? <SuggestionList rows={data.suggestions ?? []} /> : tab === 'Student Photos' ? <PhotoList rows={data.photos ?? []} /> : tab === 'Add Rewards' ? <RewardForm /> : <ActivityList rows={rows ?? []} showStatus toggle={toggle} />}</div>{tab === 'Add Study Spot' && <div className="surface-background standard-border mt-6 rounded-2xl p-5"><h2 className="mb-4 font-display text-xl text-main">Existing study spots</h2><ActivityList rows={data.spots ?? []} showStatus toggle={{ type: 'spot', tab }} /></div>}</section>
+  return <section><div className="mb-6"><p className="text-sm text-muted">Administration</p><h1 className="font-display text-3xl text-main">{titles[tab]}</h1></div><div className="surface-background standard-border rounded-2xl p-5">{tab === 'Add Study Spot' ? <SpotForm key={editing?.id ?? 'new'} editing={editing} onCancelEdit={() => setEditingSpotId(null)} /> : tab === 'Suggested Spots' ? <SuggestionList rows={data.suggestions ?? []} /> : tab === 'Student Photos' ? <PhotoList rows={data.photos ?? []} /> : tab === 'Add Rewards' ? <RewardForm /> : <ActivityList rows={rows ?? []} showStatus toggle={toggle} />}</div>{tab === 'Add Study Spot' && <div className="surface-background standard-border mt-6 rounded-2xl p-5"><h2 className="mb-4 font-display text-xl text-main">Existing study spots</h2><p className="mb-3 text-xs text-muted">Edit works for admin-added spots and for a student's suggestion once approved.</p><ActivityList rows={data.spots ?? []} showStatus toggle={{ type: 'spot', tab }} onEdit={setEditingSpotId} /></div>}</section>
 }

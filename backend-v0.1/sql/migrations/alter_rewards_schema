@@ -1,2 +1,0 @@
-ALTER TABLE rewards
-ADD COLUMN photo_path VARCHAR(255);

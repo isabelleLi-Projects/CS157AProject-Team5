@@ -55,6 +55,11 @@ public class AdminActionServlet extends HttpServlet {
             } else if ("addSpot".equals(action)) {
                 addStudySpot(request, service);
 
+            } else if ("editSpot".equals(action)) {
+                // Admins can edit any spot in the "Existing study spots" list - admin-added
+                // or a student's suggestion already approved.
+                editStudySpot(request, service);
+
             } else if ("reviewSuggestion".equals(action)) {
                 // Approve (spot goes live, student +15 points) or reject (stays hidden) a student's suggested spot.
                 String decision = request.getParameter("decision");
@@ -148,6 +153,51 @@ public class AdminActionServlet extends HttpServlet {
         }
 
         service.addStudySpot(
+            request.getParameter("spotName"),
+            buildingId,
+            request.getParameter("locationDetails"),
+            request.getParameter("accessType"),
+            Integer.parseInt(request.getParameter("capacity")),
+            latitude,
+            longitude,
+            photoPath,
+            request.getParameter("description"),
+            request.getParameterValues("amenities"),
+            openingTimes,
+            closingTimes
+        );
+    }
+
+    // Same fields as addStudySpot, plus the spotId being edited. A new "photo" upload
+    // replaces the spot's photo; with no new upload, "currentPhotoPath" (hidden field,
+    // set by the edit form from what is already saved) is kept.
+    private void editStudySpot(HttpServletRequest request, AdminDashboardService service) throws Exception {
+
+        String buildingText = request.getParameter("buildingId");
+        Integer buildingId = null;
+        if (buildingText != null && !buildingText.isBlank()) {
+            buildingId = Integer.parseInt(buildingText);
+        }
+
+        double[] coordinates = service.parseCoordinates(request.getParameter("coordinates"));
+        double latitude = coordinates[0];
+        double longitude = coordinates[1];
+
+        Part photo = request.getPart("photo");
+        String photoPath = savePhoto(photo, "study_spots");
+        if (photoPath == null) {
+            photoPath = request.getParameter("currentPhotoPath");
+        }
+
+        java.util.Map<String, String> openingTimes = new java.util.HashMap<>();
+        java.util.Map<String, String> closingTimes = new java.util.HashMap<>();
+        for (String day : new String[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" }) {
+            openingTimes.put(day, request.getParameter(day + "Opening"));
+            closingTimes.put(day, request.getParameter(day + "Closing"));
+        }
+
+        service.updateStudySpot(
+            request.getParameter("spotId"),
             request.getParameter("spotName"),
             buildingId,
             request.getParameter("locationDetails"),

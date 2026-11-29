@@ -76,6 +76,8 @@
     String databaseError = null;
     Map<String, Integer> adminCounts = Map.of();
     List<Map<String, Object>> adminReports = List.of(), adminReviews = List.of(), adminUsers = List.of(), adminSpots = List.of(), adminSuggestions = List.of(), adminPhotos = List.of(), suggestionBuildings = List.of(), adminActivity = List.of(), adminRedemptions = List.of(), adminSpotClicks = List.of();
+    // One entry per row in adminSpots, with every field the admin Edit form needs (amenities included).
+    List<Map<String, Object>> adminSpotDetails = List.of();
     Map<String, List<Map<String, Object>>> adminTrends = Map.of();
     // Combined rating per spot (review stars + report accuracy).
     Map<Integer, com.studyfinder.service.SpotRatingService.Rating> spotRatings = Map.of();
@@ -103,6 +105,10 @@
             adminReviews = admin.getReviews();
             adminUsers = admin.getUsers();
             adminSpots = admin.getAllSpots();
+            adminSpotDetails = new java.util.ArrayList<>();
+            for (Map<String, Object> row : adminSpots) {
+                adminSpotDetails.add(admin.getSpotForEdit(String.valueOf(row.get("id"))));
+            }
             adminSuggestions = new com.studyfinder.service.SpotSuggestionService().getPendingSuggestions();
             try { adminPhotos = new com.studyfinder.service.SpotPhotoService().getRecentPhotosForAdmin(); } catch (SQLException ignored) { /* run add_spot_photos.sql */ }
             adminActivity = admin.getActivityLogs();
@@ -158,10 +164,29 @@ for (int i = 0; i < adminBuildings.size(); i++) {
     name: "<%= js(String.valueOf(building.get("name"))) %>",
     // photo of another spot in this building, for autofill ("" when there is none)
     photoUrl: "<%= building.get("photoPath") == null ? "" : js(request.getContextPath() + "/assets/study_spots/" + building.get("photoPath")) %>",
+    // the building's own location, for autofill ("" when not set)
+    latitude: <%= building.get("latitude") == null ? "\"\"" : building.get("latitude") %>,
+    longitude: <%= building.get("longitude") == null ? "\"\"" : building.get("longitude") %>,
     // saved building_hours, e.g. Monday: ["07:00", "01:00"]
     hours: {<% int d = 0; for (Map.Entry<?, ?> day : ((Map<?, ?>) building.get("hours")).entrySet()) { String[] times = (String[]) day.getValue(); %><%= d++ > 0 ? "," : "" %>"<%= js(String.valueOf(day.getKey())) %>":["<%= js(times[0]) %>","<%= js(times[1]) %>"]<% } %>}
 }<%= i + 1 < adminBuildings.size() ? "," : "" %>
 <%}%>]<% } %>;
+// One entry per adminSpots row, for the admin Edit form (not sent to non-admins).
+window.adminSpotDetails = [<% if (currentUser.isAdmin()) { for (int i = 0; i < adminSpotDetails.size(); i++) { Map<String, Object> d = adminSpotDetails.get(i); @SuppressWarnings("unchecked") List<String> spotAmenities = (List<String>) d.get("amenities"); %>
+{
+    id: <%= d.get("id") %>,
+    spotName: "<%= js(String.valueOf(d.get("spotName"))) %>",
+    buildingId: <%= d.get("buildingId") == null ? "null" : d.get("buildingId") %>,
+    locationDetails: "<%= js(String.valueOf(d.get("locationDetails"))) %>",
+    accessType: "<%= js(String.valueOf(d.get("accessType"))) %>",
+    capacity: <%= d.get("capacity") %>,
+    latitude: <%= d.get("latitude") %>,
+    longitude: <%= d.get("longitude") %>,
+    photoPath: "<%= js(String.valueOf(d.get("photoPath") == null ? "" : d.get("photoPath"))) %>",
+    description: "<%= js(String.valueOf(d.get("description") == null ? "" : d.get("description"))) %>",
+    amenities: [<% for (int a = 0; a < spotAmenities.size(); a++) { %>"<%= js(spotAmenities.get(a)) %>"<%= a + 1 < spotAmenities.size() ? "," : "" %><% } %>]
+}<%= i + 1 < adminSpotDetails.size() ? "," : "" %>
+<%}}%>];
 window.studySpots = [
 <% for (int i = 0; i < studySpots.size(); i++) {
     StudySpot spot = studySpots.get(i);

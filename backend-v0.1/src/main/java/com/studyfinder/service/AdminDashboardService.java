@@ -49,11 +49,67 @@ public class AdminDashboardService {
     public void addStudySpot(String name, Integer buildingId, String location, String accessType, int capacity,
             double latitude, double longitude, String photoPath, String description, String[] amenities,
             Map<String, String> openingTimes, Map<String, String> closingTimes) throws SQLException {
-        // study_spots.description is varchar(255); empty means no description.
-        String trimmedDescription = description == null ? "" : description.trim();
-        if (trimmedDescription.length() > 255) {
+        String trimmedDescription = trimDescription(description);
+        Map<String, String[]> hours = parseHours(openingTimes, closingTimes);
+        List<String> amenityNames = amenities == null ? List.of() : List.of(amenities);
+        dao.addStudySpot(name, buildingId, location, accessType, capacity, latitude, longitude, photoPath,
+                trimmedDescription, amenityNames, buildingId == null ? null : hours);
+    }
+
+    public List<Map<String, Object>> getAllSpots() throws SQLException { return dao.getAllSpots(); }
+
+    /**
+     * One study spot's current fields and amenities, for the admin Edit form.
+     * Works for any spot {@link #getAllSpots()} lists, admin-added or a student's
+     * suggestion the admin already approved.
+     *
+     * @throws IllegalArgumentException if no spot with that id exists
+     */
+    public Map<String, Object> getSpotForEdit(String idText) throws SQLException {
+        int id = parseSpotId(idText);
+        Map<String, Object> spot = dao.getSpotForEdit(id);
+        if (spot == null) throw new IllegalArgumentException("That study spot was not found.");
+        return spot;
+    }
+
+    /**
+     * Saves changes to an existing study spot - same fields and validation as adding
+     * one, including admin-added spots and student suggestions the admin already
+     * approved.
+     *
+     * @throws IllegalArgumentException with a message to show the administrator
+     */
+    public void updateStudySpot(String idText, String name, Integer buildingId, String location, String accessType,
+            int capacity, double latitude, double longitude, String photoPath, String description,
+            String[] amenities, Map<String, String> openingTimes, Map<String, String> closingTimes)
+            throws SQLException {
+        int id = parseSpotId(idText);
+        String trimmedDescription = trimDescription(description);
+        Map<String, String[]> hours = parseHours(openingTimes, closingTimes);
+        List<String> amenityNames = amenities == null ? List.of() : List.of(amenities);
+        dao.updateStudySpot(id, name, buildingId, location, accessType, capacity, latitude, longitude, photoPath,
+                trimmedDescription, amenityNames, buildingId == null ? null : hours);
+    }
+
+    private int parseSpotId(String idText) {
+        try {
+            return Integer.parseInt(idText);
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("Unknown study spot.");
+        }
+    }
+
+    // study_spots.description is varchar(255); empty means no description.
+    private String trimDescription(String description) {
+        String trimmed = description == null ? "" : description.trim();
+        if (trimmed.length() > 255) {
             throw new IllegalArgumentException("Description can be at most 255 characters.");
         }
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    // openingTimes/closingTimes: day name -> "HH:mm"; a day missing from either map is Closed.
+    private Map<String, String[]> parseHours(Map<String, String> openingTimes, Map<String, String> closingTimes) {
         Map<String, String[]> hours = new LinkedHashMap<>();
         for (String day : DAYS) {
             String open = openingTimes.get(day);
@@ -70,12 +126,8 @@ public class AdminDashboardService {
             }
             hours.put(day, new String[] { open + ":00", close + ":00" });
         }
-        List<String> amenityNames = amenities == null ? List.of() : List.of(amenities);
-        dao.addStudySpot(name, buildingId, location, accessType, capacity, latitude, longitude, photoPath,
-                trimmedDescription.isEmpty() ? null : trimmedDescription, amenityNames, buildingId == null ? null : hours);
+        return hours;
     }
-
-    public List<Map<String, Object>> getAllSpots() throws SQLException { return dao.getAllSpots(); }
 
     private static final List<String> ACTIVE_TYPES = List.of("student", "spot", "review", "report", "photo");
 
