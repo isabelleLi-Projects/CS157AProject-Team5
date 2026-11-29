@@ -50,6 +50,9 @@ CREATE TABLE `buildings` (
   `building_id` int NOT NULL AUTO_INCREMENT,
   `acronym` varchar(10) NOT NULL,
   `building_name` varchar(150) NOT NULL,
+  `latitude` decimal(9,6) DEFAULT NULL,
+  `longitude` decimal(9,6) DEFAULT NULL,
+  `photo_path` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`building_id`),
   UNIQUE KEY `acronym` (`acronym`),
   UNIQUE KEY `building_name` (`building_name`)

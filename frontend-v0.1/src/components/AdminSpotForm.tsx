@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { amenityNames, coordinateError } from '../utils/campus'
+import type { AdminSpotDetail } from '../pages/AdminDashboard'
 
 const amenities = amenityNames
 
@@ -25,18 +26,40 @@ const DEFAULT_CLOSING = '22:00'
 const defaultHours = (): Hours =>
   Object.fromEntries(days.map((day) => [day, { opening: DEFAULT_OPENING, closing: DEFAULT_CLOSING, closed: false }]))
 
-export default function SpotForm() {
+// Saved hours for a building, in the same shape the form keeps them in, or the defaults
+// (all days closed is more surprising than defaults) when the building has none saved yet.
+function hoursFromBuilding(buildingId: number | null | undefined): Hours {
+  const building = (window.adminBuildings ?? []).find((b) => b.id === buildingId)
+  const saved = building?.hours ?? {}
+  if (Object.keys(saved).length === 0) return defaultHours()
+  return Object.fromEntries(
+    days.map((day) => [
+      day,
+      saved[day] ? { opening: saved[day][0], closing: saved[day][1], closed: false } : { opening: DEFAULT_OPENING, closing: DEFAULT_CLOSING, closed: true },
+    ]),
+  )
+}
+
+export default function SpotForm({ editing, onCancelEdit }: { editing?: AdminSpotDetail; onCancelEdit?: () => void }) {
   const [fileName, setFileName] = useState('')
-  const [coordinates, setCoordinates] = useState('')
+  const [coordinates, setCoordinates] = useState(() => (editing ? `${editing.latitude}, ${editing.longitude}` : ''))
   const [coordinatesTouched, setCoordinatesTouched] = useState(false)
-  const [hours, setHours] = useState<Hours>(defaultHours)
+  const [hours, setHours] = useState<Hours>(() => (editing ? hoursFromBuilding(editing.buildingId) : defaultHours()))
   const [hoursNote, setHoursNote] = useState('')
   const [buildingPhoto, setBuildingPhoto] = useState('')
   const [useBuildingPhoto, setUseBuildingPhoto] = useState(false)
   const [quickOpening, setQuickOpening] = useState(DEFAULT_OPENING)
   const [quickClosing, setQuickClosing] = useState(DEFAULT_CLOSING)
+  const formTop = useRef<HTMLFormElement>(null)
+
+  // Jump to the form when the admin picks a spot to edit, since it's above the list they clicked in.
+  useEffect(() => {
+    if (editing) formTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [editing])
 
   const coordError = coordinateError(coordinates)
+  const context = window.studyFinderContext ?? ''
+  const currentPhotoUrl = editing?.photoPath ? `${context}/assets/study_spots/${editing.photoPath}` : ''
 
   // Autofill hours and photo from what is already saved for the chosen building.
   function chooseBuilding(id: string) {
@@ -61,6 +84,11 @@ export default function SpotForm() {
     }
     setBuildingPhoto(building?.photoUrl ?? '')
     setUseBuildingPhoto(Boolean(building?.photoUrl))
+    // Suggest the building's own location as a starting point; the admin can still edit it
+    // (an outdoor spot, say, might not sit exactly on the building).
+    if (!editing && building?.latitude !== '' && building?.latitude !== undefined && building?.longitude !== '' && building?.longitude !== undefined) {
+      setCoordinates(`${building.latitude}, ${building.longitude}`)
+    }
   }
 
   function setDay(day: string, change: Partial<DayHours>) {
@@ -77,6 +105,7 @@ export default function SpotForm() {
 
   return (
     <form
+      ref={formTop}
       className="grid gap-4 sm:grid-cols-2"
       method="post"
       action={`${window.studyFinderContext ?? ''}/admin-action`}
@@ -88,10 +117,13 @@ export default function SpotForm() {
         }
       }}
     >
-      <input type="hidden" name="action" value="addSpot" />
+      {editing && <p className="sm:col-span-2 -mb-1 text-sm font-medium text-main">Editing "{editing.spotName}"</p>}
+      <input type="hidden" name="action" value={editing ? 'editSpot' : 'addSpot'} />
+      {editing && <input type="hidden" name="spotId" value={editing.id} />}
+      {editing && <input type="hidden" name="currentPhotoPath" value={editing.photoPath} />}
       <label>
         Study spot name
-        <input name="spotName" required className="search-input mt-1 p-3" />
+        <input name="spotName" required defaultValue={editing?.spotName} className="search-input mt-1 p-3" />
       </label>
 
       <label>
@@ -99,7 +131,7 @@ export default function SpotForm() {
         <select
           name="buildingId"
           required
-          defaultValue=""
+          defaultValue={editing?.buildingId ?? ''}
           onChange={(event) => chooseBuilding(event.target.value)}
           className="search-input mt-1 p-3"
         >
@@ -117,7 +149,7 @@ export default function SpotForm() {
 
       <label>
         Location details
-        <input name="locationDetails" required placeholder="Room, floor, or area" className="search-input mt-1 p-3" />
+        <input name="locationDetails" required defaultValue={editing?.locationDetails} placeholder="Room, floor, or area" className="search-input mt-1 p-3" />
       </label>
 
       <label>
@@ -143,7 +175,7 @@ export default function SpotForm() {
 
       <label>
         Access type
-        <select name="accessType" className="search-input mt-1 p-3">
+        <select name="accessType" defaultValue={editing?.accessType} className="search-input mt-1 p-3">
           <option>Public access</option>
           <option>Student access</option>
         </select>
@@ -151,7 +183,7 @@ export default function SpotForm() {
 
       <label>
         Capacity
-        <input type="number" name="capacity" required min={1} className="search-input mt-1 p-3" />
+        <input type="number" name="capacity" required min={1} defaultValue={editing?.capacity} className="search-input mt-1 p-3" />
       </label>
 
       <label className="sm:col-span-2">
@@ -160,6 +192,7 @@ export default function SpotForm() {
           name="description"
           maxLength={255}
           rows={3}
+          defaultValue={editing?.description}
           placeholder="What is this spot like? (optional)"
           className="search-input mt-1 resize-none p-3"
         />
@@ -167,7 +200,13 @@ export default function SpotForm() {
 
       <div className="text-sm font-medium text-main">
         Study Spot image
-        {buildingPhoto && useBuildingPhoto && !fileName ? (
+        {currentPhotoUrl && !fileName && (
+          <div className="mt-1 flex items-center gap-3 rounded-xl border border-[#e2ddd5] p-2">
+            <img src={currentPhotoUrl} alt={`Current photo of ${editing?.spotName}`} className="h-14 w-20 rounded-lg object-cover" />
+            <span className="text-xs text-muted">Current photo. Choose a file below to replace it.</span>
+          </div>
+        )}
+        {!editing && buildingPhoto && useBuildingPhoto && !fileName ? (
           <div className="mt-1 flex items-center gap-3 rounded-xl border border-[#e2ddd5] p-2">
             <img src={buildingPhoto} alt="Photo of another spot in this building" className="h-14 w-20 rounded-lg object-cover" />
             <div className="text-xs text-muted">
@@ -209,7 +248,7 @@ export default function SpotForm() {
         <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
           {amenities.map((amenity) => (
             <label key={amenity} className="text-sm">
-              <input type="checkbox" name="amenities" value={amenity} className="mr-2" />
+              <input type="checkbox" name="amenities" value={amenity} defaultChecked={editing?.amenities.includes(amenity)} className="mr-2" />
               {amenity}
             </label>
           ))}
@@ -268,9 +307,16 @@ export default function SpotForm() {
         })}
       </fieldset>
 
-      <button type="submit" className="btn-primary sm:col-span-2 px-4 py-2">
-        Save study spot
-      </button>
+      <div className="flex gap-3 sm:col-span-2">
+        <button type="submit" className="btn-primary px-4 py-2">
+          {editing ? 'Save changes' : 'Save study spot'}
+        </button>
+        {editing && (
+          <button type="button" className="btn-secondary px-4 py-2" onClick={onCancelEdit}>
+            Cancel
+          </button>
+        )}
+      </div>
     </form>
   )
 }
