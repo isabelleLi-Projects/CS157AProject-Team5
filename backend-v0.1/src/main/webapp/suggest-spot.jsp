@@ -30,7 +30,8 @@
             request.getParameter("capacity"),
             request.getParameter("coordinates"),
             request.getParameter("description"),
-            request.getParameterValues("amenities")
+            request.getParameterValues("amenities"),
+            null
         );
         if (error == null) {
             response.sendRedirect(back + "message=Thanks!+An+admin+will+review+your+spot.+You+earn+15+points+if+it+is+approved.");
