@@ -108,6 +108,7 @@ CREATE TABLE `reports` (
   `crowdedness` varchar(45) NOT NULL,
   `outlets_available` tinyint DEFAULT NULL,
   `smell_level` varchar(45) DEFAULT NULL,
+  `wifi_quality` varchar(20) DEFAULT NULL,
   `notes` varchar(255) DEFAULT NULL,
   `created_at` datetime DEFAULT NULL,
   `distance_from_spot` decimal(6,2) DEFAULT NULL,

@@ -152,16 +152,22 @@ INSERT INTO `redeems` VALUES (1,1,1,50,'completed','2026-09-20 10:00:00'),
 (9,9,9,300,'completed','2026-09-24 11:30:00'),
 (10,10,10,350,'pending','2026-09-24 17:00:00');
 
-INSERT INTO `reports` VALUES (1,1,1,'Moderate','Crowded',1,'None','Many students were studying near the entrance.','2026-09-20 09:00:00',3.20),
-(2,2,2,'Quiet','Available',1,'None','Good location for individual studying.','2026-09-20 10:00:00',8.50),
-(3,3,3,'Loud','Crowded',1,'Low','Conversation was noticeable near the lounge.','2026-09-21 11:00:00',12.75),
-(4,4,4,'Moderate','Available',1,'None','Several open tables were available.','2026-09-21 12:00:00',5.40),
-(5,5,5,'Quiet','Available',1,'None','Good room for group project meetings.','2026-09-22 13:00:00',18.00),
-(6,6,6,'Moderate','Available',0,'None','Comfortable seating but no nearby outlets.','2026-09-22 14:00:00',2.10),
-(7,7,7,'Quiet','Available',1,'None','Very quiet and lightly occupied.','2026-09-23 09:30:00',25.50),
-(8,8,8,'Moderate','Crowded',1,'None','Room was mostly occupied in the afternoon.','2026-09-23 15:00:00',7.80),
-(9,9,9,'Moderate','Available',1,'None','Computers and tables were available.','2026-09-24 10:30:00',15.25),
-(10,10,10,'Quiet','Available',1,'None','Bright and comfortable study area.','2026-09-24 16:00:00',10.00);
+-- wifi_quality: 'Strong', 'Weak', or 'None' (see SpotService.WIFI), filled in so the Wi-Fi
+-- feature has something to show on the Study Spot page right away instead of "Unknown".
+INSERT INTO `reports`
+(`report_id`, `user_id`, `spot_id`, `noise_level`, `crowdedness`, `outlets_available`, `smell_level`,
+ `wifi_quality`, `notes`, `created_at`, `distance_from_spot`)
+VALUES
+(1,1,1,'Moderate','Crowded',1,'None','Strong','Many students were studying near the entrance.','2026-09-20 09:00:00',3.20),
+(2,2,2,'Quiet','Available',1,'None','Strong','Good location for individual studying.','2026-09-20 10:00:00',8.50),
+(3,3,3,'Loud','Crowded',1,'Low','Weak','Conversation was noticeable near the lounge.','2026-09-21 11:00:00',12.75),
+(4,4,4,'Moderate','Available',1,'None','Strong','Several open tables were available.','2026-09-21 12:00:00',5.40),
+(5,5,5,'Quiet','Available',1,'None','Strong','Good room for group project meetings.','2026-09-22 13:00:00',18.00),
+(6,6,6,'Moderate','Available',0,'None','Weak','Comfortable seating but no nearby outlets.','2026-09-22 14:00:00',2.10),
+(7,7,7,'Quiet','Available',1,'None','Strong','Very quiet and lightly occupied.','2026-09-23 09:30:00',25.50),
+(8,8,8,'Moderate','Crowded',1,'None','Weak','Room was mostly occupied in the afternoon.','2026-09-23 15:00:00',7.80),
+(9,9,9,'Moderate','Available',1,'None','Strong','Computers and tables were available.','2026-09-24 10:30:00',15.25),
+(10,10,10,'Quiet','Available',1,'None','None','Bright and comfortable study area.','2026-09-24 16:00:00',10.00);
 
 INSERT INTO `reviews` VALUES (1,1,1,NULL,'Convenient location with many tables.','2026-09-20 09:30:00',1),
 (2,2,2,NULL,'Very quiet and good for reading.','2026-09-20 10:30:00',1),

@@ -85,6 +85,6 @@ window.studentHistory = {
   suggestions: <%= jsRows(suggestions) %>
 };
 </script>
-<script type="module" src="${pageContext.request.contextPath}/assets/index-DqVKyeVB.js"></script>
+<script type="module" src="${pageContext.request.contextPath}/assets/index-V_E367JW.js"></script>
 </body>
 </html>
