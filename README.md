@@ -136,3 +136,9 @@ mysql -u root -p < sql/sample_data.sql
 ```bash
 mysql -u root -p < backend-v0.1/sql/migrations/alter_reports_add_wifi.sql
 ```
+
+2d. If your database already existed before gift card values and building coordinates/photos were added, run these too (a fresh 2a/2b install already has them):
+```bash
+mysql -u root -p < backend-v0.1/sql/migrations/add_rewards_face_value_photo.sql
+mysql -u root -p < backend-v0.1/sql/migrations/add_building_location_photo.sql
+```
