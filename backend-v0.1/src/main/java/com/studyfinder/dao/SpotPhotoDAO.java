@@ -14,8 +14,8 @@ import com.studyfinder.database.DatabaseConnection;
 /** Photos students add to study spots (table spot_photos, sql/migrations/add_spot_photos.sql). */
 public class SpotPhotoDAO {
 
-    /** A student can have at most this many visible photos on one spot. */
-    public static final int MAX_PHOTOS_PER_STUDENT_PER_SPOT = 5;
+    // /** A student can have at most this many visible photos on one spot. */
+    // public static final int MAX_PHOTOS_PER_STUDENT_PER_SPOT = 5;
 
     /**
      * Saves a photo row after checking the rules, in one transaction with its activity log row.
@@ -26,7 +26,7 @@ public class SpotPhotoDAO {
             throws SQLException {
         String spotSql = "SELECT spot_id FROM study_spots WHERE spot_id = ? AND is_active = 1";
         String studentSql = "SELECT user_id FROM students WHERE user_id = ?";
-        String countSql = "SELECT COUNT(*) AS photos FROM spot_photos WHERE user_id = ? AND spot_id = ? AND is_visible = 1";
+        // String countSql = "SELECT COUNT(*) AS photos FROM spot_photos WHERE user_id = ? AND spot_id = ? AND is_visible = 1";
         String insertSql = "INSERT INTO spot_photos (spot_id, user_id, photo_path, uploaded_at, is_visible) "
                 + "VALUES (?, ?, ?, NOW(), 1)";
         String logSql = "INSERT INTO activity_logs (user_id, action_type, target_type, target_id, details, created_at) "
@@ -39,7 +39,7 @@ public class SpotPhotoDAO {
             con.setAutoCommit(false);
             try (PreparedStatement spotStmt = con.prepareStatement(spotSql);
                     PreparedStatement studentStmt = con.prepareStatement(studentSql);
-                    PreparedStatement countStmt = con.prepareStatement(countSql);
+                    // PreparedStatement countStmt = con.prepareStatement(countSql);
                     PreparedStatement insertStmt = con.prepareStatement(insertSql);
                     PreparedStatement logStmt = con.prepareStatement(logSql)) {
                 spotStmt.setInt(1, spotId);
@@ -50,14 +50,14 @@ public class SpotPhotoDAO {
                 try (ResultSet rs = studentStmt.executeQuery()) {
                     if (!rs.next()) { con.rollback(); return "Only students can add photos."; }
                 }
-                countStmt.setInt(1, userId);
-                countStmt.setInt(2, spotId);
-                try (ResultSet rs = countStmt.executeQuery()) {
-                    if (rs.next() && rs.getInt("photos") >= MAX_PHOTOS_PER_STUDENT_PER_SPOT) {
-                        con.rollback();
-                        return "You can add up to " + MAX_PHOTOS_PER_STUDENT_PER_SPOT + " photos per spot.";
-                    }
-                }
+                // countStmt.setInt(1, userId);
+                // countStmt.setInt(2, spotId);
+                // try (ResultSet rs = countStmt.executeQuery()) {
+                //     if (rs.next() && rs.getInt("photos") >= MAX_PHOTOS_PER_STUDENT_PER_SPOT) {
+                //         con.rollback();
+                //         return "You can add up to " + MAX_PHOTOS_PER_STUDENT_PER_SPOT + " photos per spot.";
+                //     }
+                // }
                 insertStmt.setInt(1, spotId);
                 insertStmt.setInt(2, userId);
                 insertStmt.setString(3, fileName);

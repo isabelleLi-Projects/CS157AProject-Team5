@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 export default function FlashBanner() {
   const [message] = useState((window.flashMessage ?? '').trim())
   const [error] = useState((window.flashError ?? '').trim())
-  const [visible, setVisible] = useState(true)
 
   useEffect(() => {
     // Remove old messages from the URL.
@@ -14,15 +13,10 @@ export default function FlashBanner() {
 
     window.flashMessage = ''
     window.flashError = ''
-
-    // Hide the banner after 5 seconds.
-    const timer = window.setTimeout(() => {
-      setVisible(false)
-    }, 5000)
-
-    return () => window.clearTimeout(timer)
   }, [])
-  if (!visible || (!message && !error)) return null
+
+  if (!message && !error) return null
+
   return (
     <p
       role={error ? 'alert' : 'status'}

@@ -88,8 +88,8 @@ export default function MainLayout() {
         || activeFilter === 'Recently Updated'
         || activeFilter === 'Near Me' &&
         userLocation !== null &&
-        // user is within a 0.5 mile radius of the study spot
-        distanceInMiles(userLocation.lat, userLocation.lng, spot.latitude, spot.longitude) <= 0.5
+        // user is within a 0.3 mile radius of the study spot
+        distanceInMiles(userLocation.lat, userLocation.lng, spot.latitude, spot.longitude) <= 0.3
       return canAccess && matchesSearch && matchesFilter
     })
     // Most recently updated: newest report first ("YYYY-MM-DD HH:mm" sorts as text); spots with no reports last.
@@ -115,6 +115,34 @@ export default function MainLayout() {
     })
   }
 
+  const suggestSpotBanner = (
+    <div className="primary-background rounded-2xl p-5 sm:p-6 my-6 text-white shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="font-display text-2xl mb-2">
+            📍 Know a great study spot?
+          </h2>
+
+          <p className="text-sm text-white/90">
+            Help other Spartans discover new places to study.
+          </p>
+
+          <p className="text-sm text-yellow-200 font-medium mt-2">
+            Earn 15 points when your spot is approved!
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setSuggestOpen(true)}
+          className="bg-white text-primary px-6 py-3 rounded-xl text-sm font-semibold shadow-sm hover:shadow-lg transition-shadow"
+        >
+          + Suggest a Study Spot
+        </button>
+      </div>
+    </div>
+  )
+
   return (
     <div className="app-background min-h-screen">
       <Header
@@ -128,6 +156,9 @@ export default function MainLayout() {
 
       <main className="px-6 pb-16">
         <FlashBanner key={activeNav} />
+        {isStudent && suggestOpen && (
+          <SuggestSpotForm onClose={() => setSuggestOpen(false)} />
+        )}
 
         {/* =========================
             HOME PAGE
@@ -150,6 +181,7 @@ export default function MainLayout() {
             />
 
             <QuickActions onNavigate={navigateTo} />
+            {isStudent && suggestSpotBanner}
 
             {isLoggedIn && (
               <RewardsPreview
@@ -228,13 +260,19 @@ export default function MainLayout() {
                   Search and filter study spaces around the SJSU campus.
                 </p>
               </div>
-              {isStudent && (
+
+            </div>
+            {isStudent && suggestSpotBanner}
+
+            {/* old version of suggest spot button, replaced with banner above
+              isStudent && (
                 <button type="button" onClick={() => setSuggestOpen(true)} className="btn-secondary px-4 py-2 text-sm">
                   Suggest a study spot
                 </button>
               )}
             </div>
-            {suggestOpen && <SuggestSpotForm onClose={() => setSuggestOpen(false)} />}
+            {suggestOpen && <SuggestSpotForm onClose={() => setSuggestOpen(false)} />*/}
+
 
             {/* {!locationDismissed && (
               <LocationBanner

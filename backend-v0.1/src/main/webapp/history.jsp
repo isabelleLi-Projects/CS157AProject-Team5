@@ -67,7 +67,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>My history | StudyFinder</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/index-DSnW2AlR.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/index-B2sEgFaf.css">
 </head>
 <body>
 <div id="root"></div>
@@ -85,6 +85,6 @@ window.studentHistory = {
   suggestions: <%= jsRows(suggestions) %>
 };
 </script>
-<script type="module" src="${pageContext.request.contextPath}/assets/index-V_E367JW.js"></script>
+<script type="module" src="${pageContext.request.contextPath}/assets/index-B4Fryecj.js"></script>
 </body>
 </html>
