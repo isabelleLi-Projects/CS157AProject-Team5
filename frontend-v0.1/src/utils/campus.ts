@@ -14,13 +14,13 @@ export const amenityNames = [
   'Food Nearby',
 ]
 
-// Same rule as the server (decimal(9,6) columns): "lat, lng", each with at most 6 decimal places.
+// Same rule as the server (decimal(18,15) columns): "lat, lng", each with at most 15 decimal places.
 export function coordinateError(text: string): string {
   const parts = text.split(',').map((part) => part.trim())
   if (parts.length !== 2 || !parts[0] || !parts[1]) return 'Enter coordinates as: latitude, longitude'
-  const number = /^-?\d+(\.\d{1,6})?$/
+  const number = /^-?\d+(\.\d{1,15})?$/
   if (!number.test(parts[0]) || !number.test(parts[1])) {
-    return 'Latitude and longitude must be numbers with at most 6 decimal places.'
+    return 'Latitude and longitude must be numbers with at most 15 decimal places.'
   }
   if (Math.abs(Number(parts[0])) > 90) return 'Latitude must be between -90 and 90.'
   if (Math.abs(Number(parts[1])) > 180) return 'Longitude must be between -180 and 180.'

@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -138,7 +139,7 @@ public class AdminDashboardDAO {
     }
 
     public void addStudySpot(String name, Integer buildingId, String location, String accessType, int capacity,
-            double latitude, double longitude, String photoPath) throws SQLException {
+            BigDecimal latitude, BigDecimal longitude, String photoPath) throws SQLException {
         addStudySpot(name, buildingId, location, accessType, capacity, latitude, longitude, photoPath, null, List.of(),
                 null);
     }
@@ -156,7 +157,7 @@ public class AdminDashboardDAO {
      *                     an outdoor spot).
      */
     public void addStudySpot(String name, Integer buildingId, String location, String accessType, int capacity,
-            double latitude, double longitude, String photoPath, String description, List<String> amenityNames,
+            BigDecimal latitude, BigDecimal longitude, String photoPath, String description, List<String> amenityNames,
             Map<String, String[]> hours) throws SQLException {
         String insertSpot = "INSERT INTO study_spots "
                 + "(building_id, spot_name, location_details, "
@@ -188,8 +189,8 @@ public class AdminDashboardDAO {
                 spotStmt.setString(3, location);
                 spotStmt.setString(4, accessType);
                 spotStmt.setInt(5, capacity);
-                spotStmt.setDouble(6, latitude);
-                spotStmt.setDouble(7, longitude);
+                spotStmt.setBigDecimal(6, latitude);
+                spotStmt.setBigDecimal(7, longitude);
                 spotStmt.setString(8, photoPath);
                 spotStmt.setString(9, description);
                 spotStmt.executeUpdate();
@@ -325,10 +326,15 @@ public class AdminDashboardDAO {
                 Map<String, Object> building = new HashMap<>();
                 building.put("id", rs.getInt("building_id"));
                 building.put("name", rs.getString("acronym"));
-                double latitude = rs.getDouble("latitude");
-                building.put("latitude", rs.wasNull() ? null : latitude);
-                double longitude = rs.getDouble("longitude");
-                building.put("longitude", rs.wasNull() ? null : longitude);
+                /*
+                 * double latitude = rs.getDouble("latitude");
+                 * building.put("latitude", rs.wasNull() ? null : latitude);
+                 * double longitude = rs.getDouble("longitude");
+                 * building.put("longitude", rs.wasNull() ? null : longitude);
+                 */
+                building.put("latitude", rs.getBigDecimal("latitude"));
+                building.put("longitude", rs.getBigDecimal("longitude"));
+
                 building.put("photoPath", rs.getString("photo_path"));
                 buildings.add(building);
             }
@@ -367,7 +373,8 @@ public class AdminDashboardDAO {
     }
 
     /**
-     * One study spot's editable fields, plus its checked amenity names, for the admin
+     * One study spot's editable fields, plus its checked amenity names, for the
+     * admin
      * Edit form. Works on any spot in {@link #getAllSpots()} - admin-added or a
      * student's suggestion the admin already approved - there is nothing
      * student-suggested spots have that admin-added ones don't.
@@ -390,13 +397,14 @@ public class AdminDashboardDAO {
                     spot.put("locationDetails", rs.getString("location_details"));
                     spot.put("accessType", rs.getString("access_type"));
                     spot.put("capacity", rs.getInt("capacity"));
-                    spot.put("latitude", rs.getDouble("latitude"));
-                    spot.put("longitude", rs.getDouble("longitude"));
+                    spot.put("latitude", rs.getBigDecimal("latitude"));
+                    spot.put("longitude", rs.getBigDecimal("longitude"));
                     spot.put("photoPath", rs.getString("photo_path"));
                     spot.put("description", rs.getString("description"));
                 }
             }
-            if (spot == null) return null;
+            if (spot == null)
+                return null;
 
             List<String> amenityNames = new ArrayList<>();
             String amenitySql = "SELECT a.amenity_name FROM provides p "
@@ -404,7 +412,8 @@ public class AdminDashboardDAO {
             try (PreparedStatement amenityStmt = con.prepareStatement(amenitySql)) {
                 amenityStmt.setInt(1, spotId);
                 try (ResultSet rs = amenityStmt.executeQuery()) {
-                    while (rs.next()) amenityNames.add(rs.getString("amenity_name"));
+                    while (rs.next())
+                        amenityNames.add(rs.getString("amenity_name"));
                 }
             }
             spot.put("amenities", amenityNames);
@@ -420,7 +429,7 @@ public class AdminDashboardDAO {
      * spot's current photo when the admin didn't choose a new file.
      */
     public void updateStudySpot(int spotId, String name, Integer buildingId, String location, String accessType,
-            int capacity, double latitude, double longitude, String photoPath, String description,
+            int capacity, BigDecimal latitude, BigDecimal longitude, String photoPath, String description,
             List<String> amenityNames, Map<String, String[]> hours) throws SQLException {
         String updateSpot = "UPDATE study_spots SET building_id = ?, spot_name = ?, location_details = ?, "
                 + "access_type = ?, capacity = ?, latitude = ?, longitude = ?, photo_path = ?, description = ? "
@@ -447,8 +456,8 @@ public class AdminDashboardDAO {
                 spotStmt.setString(3, location);
                 spotStmt.setString(4, accessType);
                 spotStmt.setInt(5, capacity);
-                spotStmt.setDouble(6, latitude);
-                spotStmt.setDouble(7, longitude);
+                spotStmt.setBigDecimal(6, latitude);
+                spotStmt.setBigDecimal(7, longitude);
                 spotStmt.setString(8, photoPath);
                 spotStmt.setString(9, description);
                 spotStmt.setInt(10, spotId);

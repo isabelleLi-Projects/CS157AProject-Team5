@@ -15,7 +15,7 @@ export default function SuggestSpotForm({ onClose }: { onClose: () => void }) {
   const [locationNote, setLocationNote] = useState('')
   const coordError = coordinateError(coordinates)
 
-  // Fill the coordinates from where the student is standing, rounded to 6 decimal places.
+  // Fill the coordinates from where the student is standing, rounded to 15 decimal places.
   const useMyLocation = () => {
     if (!navigator.geolocation) {
       setLocationNote('Your browser cannot share its location. Type the coordinates instead.')
@@ -23,7 +23,7 @@ export default function SuggestSpotForm({ onClose }: { onClose: () => void }) {
     }
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        setCoordinates(`${position.coords.latitude.toFixed(6)}, ${position.coords.longitude.toFixed(6)}`)
+        setCoordinates(`${position.coords.latitude.toFixed(15)}, ${position.coords.longitude.toFixed(15)}`)
         setTouched(true)
         setLocationNote('')
       },
@@ -104,7 +104,7 @@ export default function SuggestSpotForm({ onClose }: { onClose: () => void }) {
               value={coordinates}
               onChange={(event) => setCoordinates(event.target.value)}
               onBlur={() => setTouched(true)}
-              placeholder="37.335500, -121.881500"
+              placeholder="37.335500123456789, -121.881500123456789"
               aria-invalid={touched && Boolean(coordError)}
               className="search-input mt-1 p-3"
             />

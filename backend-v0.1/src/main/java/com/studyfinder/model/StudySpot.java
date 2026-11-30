@@ -2,6 +2,7 @@ package com.studyfinder.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.math.BigDecimal;
 
 public class StudySpot {
     private int spotId;
@@ -9,8 +10,8 @@ public class StudySpot {
     private String building;
     private String location;
     private int capacity;
-    private double latitude;
-    private double longitude;
+    private BigDecimal latitude;
+    private BigDecimal longitude;
     private boolean active;
     private String accessType;
     private String photoPath;
@@ -63,19 +64,19 @@ public class StudySpot {
         this.capacity = capacity;
     }
 
-    public double getLatitude() {
+    public BigDecimal getLatitude() {
         return latitude;
     }
 
-    public void setLatitude(double latitude) {
+    public void setLatitude(BigDecimal latitude) {
         this.latitude = latitude;
     }
 
-    public double getLongitude() {
+    public BigDecimal getLongitude() {
         return longitude;
     }
 
-    public void setLongitude(double longitude) {
+    public void setLongitude(BigDecimal longitude) {
         this.longitude = longitude;
     }
 
@@ -95,25 +96,77 @@ public class StudySpot {
         this.accessType = accessType;
     }
 
-    public String getPhotoPath() { return photoPath; }
-    public void setPhotoPath(String photoPath) { this.photoPath = photoPath; }
-    public String getNoise() { return noise; }
-    public void setNoise(String noise) { this.noise = noise; }
-    public String getCrowdedness() { return crowdedness; }
-    public void setCrowdedness(String crowdedness) { this.crowdedness = crowdedness; }
-    public String getOutlets() { return outlets; }
-    public void setOutlets(String outlets) { this.outlets = outlets; }
-    public String getUpdated() { return updated; }
-    public void setUpdated(String updated) { this.updated = updated; }
-    public List<String> getAmenities() { return amenities; }
-    public void addAmenity(String amenity) { if (amenity != null && !amenity.isBlank()) amenities.add(amenity); }
-    
-    public Boolean getOpenNow() {return openNow;}
-    public void setOpenNow(Boolean openNow) {this.openNow = openNow;}
+    public String getPhotoPath() {
+        return photoPath;
+    }
 
-    public double getAverageRating() { return averageRating; }
-    public void setAverageRating(double averageRating) { this.averageRating = averageRating; }
-    public int getReviewCount() { return reviewCount; }
-    public void setReviewCount(int reviewCount) { this.reviewCount = reviewCount; }
+    public void setPhotoPath(String photoPath) {
+        this.photoPath = photoPath;
+    }
+
+    public String getNoise() {
+        return noise;
+    }
+
+    public void setNoise(String noise) {
+        this.noise = noise;
+    }
+
+    public String getCrowdedness() {
+        return crowdedness;
+    }
+
+    public void setCrowdedness(String crowdedness) {
+        this.crowdedness = crowdedness;
+    }
+
+    public String getOutlets() {
+        return outlets;
+    }
+
+    public void setOutlets(String outlets) {
+        this.outlets = outlets;
+    }
+
+    public String getUpdated() {
+        return updated;
+    }
+
+    public void setUpdated(String updated) {
+        this.updated = updated;
+    }
+
+    public List<String> getAmenities() {
+        return amenities;
+    }
+
+    public void addAmenity(String amenity) {
+        if (amenity != null && !amenity.isBlank())
+            amenities.add(amenity);
+    }
+
+    public Boolean getOpenNow() {
+        return openNow;
+    }
+
+    public void setOpenNow(Boolean openNow) {
+        this.openNow = openNow;
+    }
+
+    public double getAverageRating() {
+        return averageRating;
+    }
+
+    public void setAverageRating(double averageRating) {
+        this.averageRating = averageRating;
+    }
+
+    public int getReviewCount() {
+        return reviewCount;
+    }
+
+    public void setReviewCount(int reviewCount) {
+        this.reviewCount = reviewCount;
+    }
 
 }

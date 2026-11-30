@@ -9,8 +9,8 @@ type DatabaseStudySpot = {
   location: string
   capacity: number
   open?: boolean | null
-  latitude: number
-  longitude: number
+  latitude: string
+  longitude: string
   accessType: string
   photoPath?: string
   img?: string

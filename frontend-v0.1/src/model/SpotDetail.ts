@@ -38,8 +38,8 @@ export interface SpotDetail {
   capacity: number
   accessType: string
   img: string
-  latitude: number
-  longitude: number
+  latitude: string
+  longitude: string
   hours: { today: string; opening: string | null; closing: string | null; openNow: boolean | null }
   amenities: SpotAmenity[]
   // Newest first. reports[0] is the "current conditions" students rate.

@@ -100,8 +100,8 @@ window.spotDetail = {
   capacity: <%= spot.getCapacity() %>,
   accessType: "<%= js(spot.getAccessType()) %>",
   img: "<%= js(imageUrl) %>",
-  latitude: <%= spot.getLatitude() %>,
-  longitude: <%= spot.getLongitude() %>,
+  latitude: "<%= spot.getLatitude() == null ? "" : spot.getLatitude().toPlainString() %>",
+  longitude: "<%= spot.getLongitude() == null ? "" : spot.getLongitude().toPlainString() %>",
   hours: { today: "<%= js(spot.getToday()) %>", opening: <%= jsOrNull(spot.getOpeningTime()) %>, closing: <%= jsOrNull(spot.getClosingTime()) %>, openNow: <%= spot.getOpenNow() == null ? "null" : spot.getOpenNow() %> },
   amenities: [<% for (int i = 0; i < spot.getAmenities().size(); i++) { SpotDetail.Amenity a = spot.getAmenities().get(i); %>
     { name: "<%= js(a.name()) %>", description: "<%= js(a.description()) %>", notes: "<%= js(a.notes()) %>" }<%= i + 1 < spot.getAmenities().size() ? "," : "" %><% } %>
@@ -156,6 +156,6 @@ document.addEventListener('submit', function (event) {
     });
 });
 </script>
-<script type="module" src="${pageContext.request.contextPath}/assets/index-BidPcRhN.js"></script>
+<script type="module" src="${pageContext.request.contextPath}/assets/index-CyulY9Al.js"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@ package com.studyfinder.service;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
+import java.math.BigDecimal;
 
 import com.studyfinder.dao.SpotSuggestionDAO;
 
@@ -55,9 +56,9 @@ public class SpotSuggestionService {
         if (capacity < 1 || capacity > 1000)
             return "Seats must be between 1 and 1000.";
 
-        double[] point;
+        BigDecimal[] point;
         try {
-            // Same check as the admin form: at most 6 decimal places and on the SJSU main
+            // Same check as the admin form: at most 15 decimal places and on the SJSU main
             // campus.
             point = new AdminDashboardService().parseCoordinates(coordinates);
         } catch (IllegalArgumentException exception) {

@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.math.BigDecimal;
 
 import com.studyfinder.database.DatabaseConnection;
 
@@ -51,7 +52,7 @@ public class SpotSuggestionDAO {
      * @return null on success, otherwise a message to show the student
      */
     public String createSuggestion(int studentId, String name, int buildingId, String location, String accessType,
-            int capacity, double latitude, double longitude, String description, List<String> amenityNames,
+            int capacity, BigDecimal latitude, BigDecimal longitude, String description, List<String> amenityNames,
             String photoPath)
             throws SQLException {
         String studentSql = "SELECT user_id FROM students WHERE user_id = ?";
@@ -96,8 +97,8 @@ public class SpotSuggestionDAO {
                 spotStmt.setString(4, accessType);
                 spotStmt.setInt(5, capacity);
                 spotStmt.setString(6, description);
-                spotStmt.setDouble(7, latitude);
-                spotStmt.setDouble(8, longitude);
+                spotStmt.setBigDecimal(7, latitude);
+                spotStmt.setBigDecimal(8, longitude);
                 spotStmt.setInt(9, studentId);
                 spotStmt.setString(10, photoPath);
                 spotStmt.executeUpdate();

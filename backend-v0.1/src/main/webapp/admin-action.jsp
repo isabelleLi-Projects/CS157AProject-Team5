@@ -2,6 +2,7 @@
 <%@ page import="com.studyfinder.model.SessionUser" %>
 <%@ page import="com.studyfinder.service.AdminDashboardService" %>
 <%@ page import="com.studyfinder.util.AuthSession" %>
+<%@ page import="java.math.BigDecimal" %>
 
 <%
     if (!"POST".equalsIgnoreCase(request.getMethod())) {
@@ -43,22 +44,13 @@
                 buildingId = Integer.parseInt(buildingText);
             }
 
-            String coordinateText = request.getParameter("coordinates");
+            BigDecimal[] coordinates = service.parseCoordinates(
+            request.getParameter("coordinates")
+            );
 
-            if (coordinateText == null || coordinateText.isBlank()) {
-                response.sendError(400, "Coordinates are required");
-                return;
-            }
-
-            String[] coordinates = coordinateText.split(",");
-
-            if (coordinates.length != 2) {
-                response.sendError(400, "Use latitude, longitude");
-                return;
-            }
-
-            double latitude = Double.parseDouble(coordinates[0].trim());
-            double longitude = Double.parseDouble(coordinates[1].trim());
+            BigDecimal latitude = coordinates[0];
+            BigDecimal longitude = coordinates[1];
+            
             String photoPath = null;
 
             service.addStudySpot(

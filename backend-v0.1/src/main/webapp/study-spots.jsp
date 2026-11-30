@@ -149,7 +149,7 @@ window.adminDashboard = {
   trends: {<% int t = 0; for (Map.Entry<String, List<Map<String, Object>>> trend : adminTrends.entrySet()) { %><%= t++ > 0 ? "," : "" %><%= trend.getKey() %>: <%= jsonRows(trend.getValue()) %><% } %>},
   spotClicks: [<% for (int i=0;i<adminSpotClicks.size();i++) { Map<String,Object> row=adminSpotClicks.get(i); %>{spot:"<%= js(String.valueOf(row.get("spot"))) %>",clicks:<%= row.get("clicks") %>}<%= i+1<adminSpotClicks.size()?",":"" %><% } %>],
   reports: <%= adminRows(adminReports) %>, reviews: <%= adminRows(adminReviews) %>, activityLogs: <%= adminRows(adminActivity) %>, recentRedemptions: <%= adminRows(adminRedemptions) %>, users: <%= adminRows(adminUsers) %>, spots: <%= adminRows(adminSpots) %>, suggestions: <%= adminRows(adminSuggestions) %>, photos: <%= adminRows(adminPhotos) %>,
-  studySpots: [<% for (int i=0;i<studySpots.size();i++) { StudySpot spot=studySpots.get(i); %>{id:<%=spot.getSpotId()%>,name:"<%=js(spot.getName())%>",location:"<%=js(spot.getLocation())%>",latitude:<%=spot.getLatitude()%>,longitude:<%=spot.getLongitude()%>,accessType:"<%=js(spot.getAccessType())%>",noise:"<%=js(spot.getNoise())%>",noiseLevel:"low",crowded:"<%=js(spot.getCrowdedness())%>",crowdLevel:"low",outlets:"<%=js(spot.getOutlets())%>",updated:"<%=js(spot.getUpdated())%>",
+  studySpots: [<% for (int i=0;i<studySpots.size();i++) { StudySpot spot=studySpots.get(i); %>{id:<%=spot.getSpotId()%>,name:"<%=js(spot.getName())%>",location:"<%=js(spot.getLocation())%>",latitude:"<%=spot.getLatitude()==null?"":spot.getLatitude().toPlainString()%>",longitude:"<%=spot.getLongitude()==null?"":spot.getLongitude().toPlainString()%>",accessType:"<%=js(spot.getAccessType())%>",noise:"<%=js(spot.getNoise())%>",noiseLevel:"low",crowded:"<%=js(spot.getCrowdedness())%>",crowdLevel:"low",outlets:"<%=js(spot.getOutlets())%>",updated:"<%=js(spot.getUpdated())%>",
   rating:<%= spot.getAverageRating() %>, reviewCount:<%= spot.getReviewCount() %>, img:"",tags:[],open:<%=spot.getOpenNow()==null?"null":spot.getOpenNow()%>,building:"<%=js(spot.getBuilding())%>",capacity:<%=spot.getCapacity()%>}<%=i+1<studySpots.size()?",":""%><% } %>]
 };
 // provides a dicionary like this 1:BBC, 2:KING
@@ -165,8 +165,8 @@ for (int i = 0; i < adminBuildings.size(); i++) {
     // photo of another spot in this building, for autofill ("" when there is none)
     photoUrl: "<%= building.get("photoPath") == null ? "" : js(request.getContextPath() + "/assets/study_spots/" + building.get("photoPath")) %>",
     // the building's own location, for autofill ("" when not set)
-    latitude: <%= building.get("latitude") == null ? "\"\"" : building.get("latitude") %>,
-    longitude: <%= building.get("longitude") == null ? "\"\"" : building.get("longitude") %>,
+    latitude: "<%= building.get("latitude") == null ? "" : ((java.math.BigDecimal) building.get("latitude")).toPlainString() %>",
+    longitude: "<%= building.get("longitude") == null ? "" : ((java.math.BigDecimal) building.get("longitude")).toPlainString() %>",
     // saved building_hours, e.g. Monday: ["07:00", "01:00"]
     hours: {<% int d = 0; for (Map.Entry<?, ?> day : ((Map<?, ?>) building.get("hours")).entrySet()) { String[] times = (String[]) day.getValue(); %><%= d++ > 0 ? "," : "" %>"<%= js(String.valueOf(day.getKey())) %>":["<%= js(times[0]) %>","<%= js(times[1]) %>"]<% } %>}
 }<%= i + 1 < adminBuildings.size() ? "," : "" %>
@@ -180,8 +180,8 @@ window.adminSpotDetails = [<% if (currentUser.isAdmin()) { for (int i = 0; i < a
     locationDetails: "<%= js(String.valueOf(d.get("locationDetails"))) %>",
     accessType: "<%= js(String.valueOf(d.get("accessType"))) %>",
     capacity: <%= d.get("capacity") %>,
-    latitude: <%= d.get("latitude") %>,
-    longitude: <%= d.get("longitude") %>,
+    latitude: "<%= d.get("latitude") == null ? "" : ((java.math.BigDecimal) d.get("latitude")).toPlainString() %>",
+    longitude: "<%= d.get("longitude") == null ? "" : ((java.math.BigDecimal) d.get("longitude")).toPlainString() %>",
     photoPath: "<%= js(String.valueOf(d.get("photoPath") == null ? "" : d.get("photoPath"))) %>",
     description: "<%= js(String.valueOf(d.get("description") == null ? "" : d.get("description"))) %>",
     amenities: [<% for (int a = 0; a < spotAmenities.size(); a++) { %>"<%= js(spotAmenities.get(a)) %>"<%= a + 1 < spotAmenities.size() ? "," : "" %><% } %>]
@@ -208,10 +208,10 @@ window.studySpots = [
   rating:<%= spotRating == null || spotRating.overall() == null ? "null" : spotRating.overall() %>,
   reviewCount:<%= spotRating == null ? 0 : spotRating.reviewCount() %>,
   ratingCount:<%= spotRating == null ? 0 : spotRating.ratingCount() %>,
-  latitude:<%= spot.getLatitude() %>,
+  latitude:"<%= spot.getLatitude() == null ? "" : spot.getLatitude().toPlainString() %>",
   // averageRating: Isabelle's average review stars (kept for reference); rating above is the combined score.
   averageRating:<%= spot.getAverageRating() %>,
-  longitude:<%= spot.getLongitude() %>,
+  longitude:"<%= spot.getLongitude() == null ? "" : spot.getLongitude().toPlainString() %>",
   accessType:"<%= js(spot.getAccessType()) %>",
   photoPath:"<%= js(spot.getPhotoPath()) %>",
   img:"<%= js(imageUrl) %>", noise:"<%= js(spot.getNoise()) %>", crowdedness:"<%= js(spot.getCrowdedness()) %>", outlets:"<%= js(spot.getOutlets()) %>", updated:"<%= js(spot.getUpdated()) %>", amenities:[<% for (int j=0;j<spot.getAmenities().size();j++) { %>"<%= js(spot.getAmenities().get(j)) %>"<%= j+1<spot.getAmenities().size()?",":"" %><% } %>] }<%= i+1<studySpots.size()?",":"" %>
@@ -243,5 +243,5 @@ window.activityLogs = [<% for (int i=0;i<activityLogs.size();i++) { Map<String,O
 window.verifications = [<% for (int i=0;i<verifications.size();i++) { Map<String,Object> row=verifications.get(i); %>{reportId:<%= row.get("report_id") %>,userId:<%= row.get("user_id") %>,result:"<%= js((String) row.get("result")) %>"}<%= i+1<verifications.size()?",":"" %><% } %>];
 </script>
 
-<script type="module" src="${pageContext.request.contextPath}/assets/index-BidPcRhN.js"></script>
+<script type="module" src="${pageContext.request.contextPath}/assets/index-CyulY9Al.js"></script>
 </body></html>

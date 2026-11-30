@@ -120,23 +120,43 @@ export default function SpotDetailPage({ spot }: { spot: SpotDetail }) {
       .then((status) => {
         if (status.state === 'granted') requestLocation()
       })
-      .catch(() => {})
+      .catch(() => { })
   }, [])
 
-  useEffect(() => {
-    if (!tooFar) {
-      setShowTooFarBanner(false)
-      return
-    }
-    setShowTooFarBanner(true)
-    const timer = window.setTimeout(() => {
-      setShowTooFarBanner(false)
-    }, 5000)
-  
-    return () => window.clearTimeout(timer)
-  }, [tooFar])
+const latest = spot.reports[0]
+const hasValidCoordinates =
+  spot.latitude.trim() !== '' &&
+  spot.longitude.trim() !== '' &&
+  Number.isFinite(Number(spot.latitude)) &&
+  Number.isFinite(Number(spot.longitude))
 
- 
+const distance = userLocation && hasValidCoordinates
+  ? distanceInMiles(
+      userLocation.lat,
+      userLocation.lng,
+      Number(spot.latitude),
+      Number(spot.longitude)
+    )
+  : null
+
+// Turn off rating, reporting, and reviewing when the student is too far away.
+const tooFar = distance !== null
+  ? distance > MAX_ACTION_MILES
+  : (window.flashError ?? '').includes('0.3 miles')
+
+useEffect(() => {
+  if (!tooFar) {
+    setShowTooFarBanner(false)
+    return
+  }
+
+  setShowTooFarBanner(true)
+  const timer = window.setTimeout(() => {
+    setShowTooFarBanner(false)
+  }, 5000)
+
+  return () => window.clearTimeout(timer)
+}, [tooFar])
 
   return (
     <div className="app-background min-h-screen">
@@ -188,12 +208,12 @@ export default function SpotDetailPage({ spot }: { spot: SpotDetail }) {
                 photos={[
                   ...(spot.img
                     ? [
-                        {
-                          url: spot.img,
-                          firstName: "Study spot",
-                          uploadedAt: "",
-                        },
-                      ]
+                      {
+                        url: spot.img,
+                        firstName: "Study spot",
+                        uploadedAt: "",
+                      },
+                    ]
                     : []),
                   ...(spot.photos ?? []),
                 ]}
@@ -286,7 +306,7 @@ export default function SpotDetailPage({ spot }: { spot: SpotDetail }) {
               ) : (
                 <p className="text-sm text-muted">No photos yet.</p>
               )} */}
-              <AddPhotoForm spotId={spot.spotId} role={role}/>
+              <AddPhotoForm spotId={spot.spotId} role={role} />
             </Card>
 
             <Card title="Reviews">
@@ -323,7 +343,7 @@ export default function SpotDetailPage({ spot }: { spot: SpotDetail }) {
                 <p className="text-sm text-muted">No reviews yet.</p>
               )}
             </Card>
-            
+
           </div>
 
           {/* Right column: directions, hours, amenities */}
@@ -348,14 +368,16 @@ export default function SpotDetailPage({ spot }: { spot: SpotDetail }) {
                 </button>
               )}
               {locationError && <p className="text-xs text-muted mt-1">{locationError}</p>}
-              <a
-                href={walkingDirectionsUrl(spot.latitude, spot.longitude)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary block text-center w-full py-3 text-sm mt-4"
-              >
-                Get directions
-              </a>
+              {hasValidCoordinates && (
+                <a
+                  href={walkingDirectionsUrl(spot.latitude, spot.longitude)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary block text-center w-full py-3 text-sm mt-4"
+                >
+                  Get directions
+                </a>
+              )}
             </Card>
 
             <Card title="Today's hours">
@@ -405,12 +427,12 @@ export default function SpotDetailPage({ spot }: { spot: SpotDetail }) {
                 <p className="text-sm text-muted">No amenities listed.</p>
               )}
             </Card>
-            
+
             <Card title="Leave a review">
-            {reviewedToday ? (
+              {reviewedToday ? (
                 <p className="text-sm text-muted">
                   You already reviewed this spot today. You can submit another review tomorrow.
-                </p>  
+                </p>
               ) : (
                 <ReviewForm spotId={spot.spotId} role={role} />
               )}
@@ -433,9 +455,9 @@ function PhotoCarousel({
   const [isViewerOpen, setIsViewerOpen] = useState(false)
   useEffect(() => {
     const previousOverflow = document.body.style.overflow
-  
+
     document.body.style.overflow = isViewerOpen ? 'hidden' : ''
-  
+
     return () => {
       document.body.style.overflow = previousOverflow
     }
@@ -501,9 +523,8 @@ function PhotoCarousel({
                   type="button"
                   onClick={() => setCurrentIndex(index)}
                   aria-label={`Go to photo ${index + 1}`}
-                  className={`h-2 w-2 rounded-full ${
-                    index === currentIndex ? 'bg-white' : 'bg-white/50'
-                  }`}
+                  className={`h-2 w-2 rounded-full ${index === currentIndex ? 'bg-white' : 'bg-white/50'
+                    }`}
                 />
               ))}
             </div>
@@ -513,19 +534,19 @@ function PhotoCarousel({
 
       {isViewerOpen && createPortal(
         <div
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 99999,
-          width: '100vw',
-          height: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          overflow: 'hidden',
-          backgroundColor: 'rgba(0, 0, 0, 0.9)',
-          padding: '24px',
-        }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 99999,
+            width: '100vw',
+            height: '100vh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden',
+            backgroundColor: 'rgba(0, 0, 0, 0.9)',
+            padding: '24px',
+          }}
           role="dialog"
           aria-modal="true"
         >
@@ -842,9 +863,8 @@ function ReviewForm({
               type="button"
               // disabled={locked}
               onClick={() => setRating(star)}
-              className={`text-3xl ${
-                star <= rating ? 'text-yellow-500' : 'text-gray-300'
-              }`}
+              className={`text-3xl ${star <= rating ? 'text-yellow-500' : 'text-gray-300'
+                }`}
               aria-label={`${star} stars`}
             >
               ★
@@ -990,9 +1010,8 @@ function RateButton({ value, chosen, locked, label }: { value: string; chosen: s
       value={value}
       disabled={locked || chosen !== null}
       aria-pressed={isChosen}
-      className={`flex-1 py-2.5 text-sm ${isChosen ? 'btn-primary' : 'btn-secondary'} ${
-        (chosen !== null && !isChosen) || locked ? 'opacity-50' : ''
-      } disabled:cursor-not-allowed`}
+      className={`flex-1 py-2.5 text-sm ${isChosen ? 'btn-primary' : 'btn-secondary'} ${(chosen !== null && !isChosen) || locked ? 'opacity-50' : ''
+        } disabled:cursor-not-allowed`}
     >
       {label}
     </button>

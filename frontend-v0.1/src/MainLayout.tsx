@@ -88,8 +88,15 @@ export default function MainLayout() {
         || activeFilter === 'Recently Updated'
         || activeFilter === 'Near Me' &&
         userLocation !== null &&
-        // user is within a 0.3 mile radius of the study spot
-        distanceInMiles(userLocation.lat, userLocation.lng, spot.latitude, spot.longitude) <= 0.3
+      spot.latitude.trim() !== '' &&
+      spot.longitude.trim() !== '' &&
+      // user is within a 0.3 mile radius of the study spot
+      distanceInMiles(
+          userLocation.lat,
+          userLocation.lng,
+          Number(spot.latitude),
+          Number(spot.longitude)
+      ) <= 0.3
       return canAccess && matchesSearch && matchesFilter
     })
     // Most recently updated: newest report first ("YYYY-MM-DD HH:mm" sorts as text); spots with no reports last.

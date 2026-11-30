@@ -5,8 +5,8 @@ export interface StudySpot {
   id: number
   name: string
   location: string
-  latitude: number
-  longitude: number
+  latitude: string
+  longitude: string
   accessType: string
   noise: string
   noiseLevel: NoiseLevel

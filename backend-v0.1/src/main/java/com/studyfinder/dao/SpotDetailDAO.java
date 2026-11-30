@@ -101,8 +101,8 @@ public class SpotDetailDAO {
                     spot.setCapacity(rs.getInt("capacity"));
                     spot.setAccessType(rs.getString("access_type"));
                     spot.setPhotoPath(rs.getString("photo_path"));
-                    spot.setLatitude(rs.getDouble("latitude"));
-                    spot.setLongitude(rs.getDouble("longitude"));
+                    spot.setLatitude(rs.getBigDecimal("latitude"));
+                    spot.setLongitude(rs.getBigDecimal("longitude"));
                     spot.setAverageRating(rs.getDouble("average_rating"));
                     spot.setReviewCount(rs.getInt("review_count"));
                     spot.setBuildingName(rs.getString("building_name"));
@@ -428,8 +428,8 @@ public class SpotDetailDAO {
         }
 
         String studentSql = "SELECT user_id FROM students WHERE user_id = ?";
-        
-        // limits reviews to once per day 
+
+        // limits reviews to once per day
         String duplicateSql = "SELECT review_id FROM reviews "
                 + "WHERE user_id = ? AND spot_id = ?"
                 + " AND DATE(created_at) = CURDATE()";
@@ -451,7 +451,7 @@ public class SpotDetailDAO {
 
             // Reject the review if the user is too far away.
             // if (!isWithinActionDistance(con, spotId, latitude, longitude)) {
-            //     return "You must be within 0.3 miles of the study spot to leave a review.";
+            // return "You must be within 0.3 miles of the study spot to leave a review.";
             // }
 
             // starts the database transaction
@@ -473,7 +473,7 @@ public class SpotDetailDAO {
                 // Prevent duplicate reviews.
                 try (PreparedStatement stmt = con.prepareStatement(duplicateSql)) {
                     // add data to the ? placeholders
-                    stmt.setInt(1, userId); 
+                    stmt.setInt(1, userId);
                     stmt.setInt(2, spotId);
 
                     try (ResultSet rs = stmt.executeQuery()) {
