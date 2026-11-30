@@ -160,7 +160,7 @@ export default function SpotForm({ editing, onCancelEdit }: { editing?: AdminSpo
           value={coordinates}
           onChange={(event) => setCoordinates(event.target.value)}
           onBlur={() => setCoordinatesTouched(true)}
-          placeholder="37.335200, -121.881100"
+          placeholder="37.335200123456789, -121.881100123456789"
           aria-invalid={coordinatesTouched && Boolean(coordError)}
           className="search-input mt-1 p-3"
         />
@@ -169,7 +169,7 @@ export default function SpotForm({ editing, onCancelEdit }: { editing?: AdminSpo
             {coordError}
           </span>
         ) : (
-          <span className="mt-1 block text-xs text-muted">On the SJSU main campus, up to 6 decimal places each.</span>
+          <span className="mt-1 block text-xs text-muted">On the SJSU main campus, up to 15 decimal places each.</span>
         )}
       </label>
 

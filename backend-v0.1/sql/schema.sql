@@ -50,8 +50,8 @@ CREATE TABLE `buildings` (
   `building_id` int NOT NULL AUTO_INCREMENT,
   `acronym` varchar(10) NOT NULL,
   `building_name` varchar(150) NOT NULL,
-  `latitude` decimal(9,6) DEFAULT NULL,
-  `longitude` decimal(9,6) DEFAULT NULL,
+  `latitude` decimal(18,15) DEFAULT NULL,
+  `longitude` decimal(18,15) DEFAULT NULL,
   `photo_path` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`building_id`),
   UNIQUE KEY `acronym` (`acronym`),
@@ -170,8 +170,8 @@ CREATE TABLE `study_spots` (
   `description` varchar(255) DEFAULT NULL,
   `is_active` tinyint DEFAULT NULL,
   `created_at` datetime DEFAULT NULL,
-  `latitude` decimal(9,6) DEFAULT NULL,
-  `longitude` decimal(9,6) DEFAULT NULL,
+  `latitude` decimal(18,15) DEFAULT NULL,
+  `longitude` decimal(18,15) DEFAULT NULL,
   `photo_path` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`spot_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

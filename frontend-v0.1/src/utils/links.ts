@@ -8,5 +8,5 @@ export const mainPageUrl = (nav?: string) =>
   `${context()}/study-spots.jsp${nav ? `?nav=${encodeURIComponent(nav)}` : ''}`
 
 // Google Maps walking directions from the user's location. No API key needed.
-export const walkingDirectionsUrl = (latitude: number, longitude: number) =>
+export const walkingDirectionsUrl = (latitude: string, longitude: string) =>
   `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}&travelmode=walking`

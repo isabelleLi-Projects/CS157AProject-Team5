@@ -6,8 +6,8 @@ import type { UserLocation } from '../model/StudySpot'
 
 type SpotDetailMapProps = {
   name: string
-  latitude: number
-  longitude: number
+  latitude: string
+  longitude: string
   userLocation: UserLocation | null
 }
 
@@ -31,12 +31,20 @@ function FitBoth({ latitude, longitude, userLocation }: { latitude: number; long
 }
 
 export default function SpotDetailMap({ name, latitude, longitude, userLocation }: SpotDetailMapProps) {
-  
-  const spot: [number, number] = [latitude, longitude]
-  
+  if (
+    latitude.trim() === '' ||
+    longitude.trim() === '' ||
+    !Number.isFinite(Number(latitude)) ||
+    !Number.isFinite(Number(longitude))
+  ) {
+    return <p className="text-sm text-muted">Location is unavailable.</p>
+  }
+
+  const spot: [number, number] = [Number(latitude), Number(longitude)]
+
   return (
     <MapContainer center={spot} zoom={17} style={{ height: '260px', width: '100%' }}>
-      <FitBoth latitude={latitude} longitude={longitude} userLocation={userLocation} />
+      <FitBoth latitude={spot[0]} longitude={spot[1]} userLocation={userLocation} />
       <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
       <Marker position={spot} icon={studySpotIcon}>
         <Popup>{name}</Popup>

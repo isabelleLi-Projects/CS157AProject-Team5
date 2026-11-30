@@ -1,4 +1,5 @@
 package com.studyfinder.service;
+
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
@@ -8,16 +9,36 @@ import java.util.regex.Pattern;
 
 import com.studyfinder.dao.AdminDashboardDAO;
 
-
 public class AdminDashboardService {
     private final AdminDashboardDAO dao = new AdminDashboardDAO();
-    public Map<String, Integer> getCounts() throws SQLException { return dao.getCounts(); }
-    public List<Map<String, Object>> getReports() throws SQLException { return dao.getReports(); }
-    public List<Map<String, Object>> getReviews() throws SQLException { return dao.getReviews(); }
-    public List<Map<String, Object>> getUsers() throws SQLException { return dao.getUsers(); }
-    public List<Map<String, Object>> getActivityLogs() throws SQLException { return dao.getActivityLogs(); }
-    public List<Map<String, Object>> getRecentRedemptions() throws SQLException { return dao.getRecentRedemptions(); }
-    public List<Map<String, Object>> getSpotClicks() throws SQLException { return dao.getSpotClicks(); }
+
+    public Map<String, Integer> getCounts() throws SQLException {
+        return dao.getCounts();
+    }
+
+    public List<Map<String, Object>> getReports() throws SQLException {
+        return dao.getReports();
+    }
+
+    public List<Map<String, Object>> getReviews() throws SQLException {
+        return dao.getReviews();
+    }
+
+    public List<Map<String, Object>> getUsers() throws SQLException {
+        return dao.getUsers();
+    }
+
+    public List<Map<String, Object>> getActivityLogs() throws SQLException {
+        return dao.getActivityLogs();
+    }
+
+    public List<Map<String, Object>> getRecentRedemptions() throws SQLException {
+        return dao.getRecentRedemptions();
+    }
+
+    public List<Map<String, Object>> getSpotClicks() throws SQLException {
+        return dao.getSpotClicks();
+    }
 
     /** Historical trends for the admin's Historical Trends tab. */
     public Map<String, List<Map<String, Object>>> getTrends() throws SQLException {
@@ -29,25 +50,36 @@ public class AdminDashboardService {
         result.put("redemptionsPerWeek", trends.getRedemptionsPerWeek());
         return result;
     }
-    public void addReward(String name, String description, int points, int stock, String photoPath) throws SQLException { dao.addReward(name, description, points, stock, photoPath); }
-    public void addStudySpot(String name, Integer buildingId, String location, String accessType, int capacity, double latitude, double longitude, String photoPath) throws SQLException { dao.addStudySpot(name, buildingId, location, accessType, capacity, latitude, longitude, photoPath); }
+
+    public void addReward(String name, String description, int points, int stock, String photoPath)
+            throws SQLException {
+        dao.addReward(name, description, points, stock, photoPath);
+    }
+
+    public void addStudySpot(String name, Integer buildingId, String location, String accessType, int capacity,
+            BigDecimal latitude, BigDecimal longitude, String photoPath) throws SQLException {
+        dao.addStudySpot(name, buildingId, location, accessType, capacity, latitude, longitude, photoPath);
+    }
 
     /**
      * Buildings for the Add Study Spot form. Each building also gets:
-     * "hours": day name -> [opening "HH:mm", closing "HH:mm"] from building_hours, and
+     * "hours": day name -> [opening "HH:mm", closing "HH:mm"] from building_hours,
+     * and
      * "photoPath": newest photo of another spot in the building (may be null).
      */
-    private static final List<String> DAYS = List.of("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday");
+    private static final List<String> DAYS = List.of("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+            "Sunday");
     private static final Pattern TIME = Pattern.compile("([01]\\d|2[0-3]):[0-5]\\d");
 
     /**
      * Adds a spot with its amenities and building hours.
-     * openingTimes/closingTimes: day name -> "HH:mm"; a day missing from either map is Closed.
+     * openingTimes/closingTimes: day name -> "HH:mm"; a day missing from either map
+     * is Closed.
      *
      * @throws IllegalArgumentException with a message to show the administrator
      */
     public void addStudySpot(String name, Integer buildingId, String location, String accessType, int capacity,
-            double latitude, double longitude, String photoPath, String description, String[] amenities,
+            BigDecimal latitude, BigDecimal longitude, String photoPath, String description, String[] amenities,
             Map<String, String> openingTimes, Map<String, String> closingTimes) throws SQLException {
         String trimmedDescription = trimDescription(description);
         Map<String, String[]> hours = parseHours(openingTimes, closingTimes);
@@ -56,7 +88,9 @@ public class AdminDashboardService {
                 trimmedDescription, amenityNames, buildingId == null ? null : hours);
     }
 
-    public List<Map<String, Object>> getAllSpots() throws SQLException { return dao.getAllSpots(); }
+    public List<Map<String, Object>> getAllSpots() throws SQLException {
+        return dao.getAllSpots();
+    }
 
     /**
      * One study spot's current fields and amenities, for the admin Edit form.
@@ -68,19 +102,21 @@ public class AdminDashboardService {
     public Map<String, Object> getSpotForEdit(String idText) throws SQLException {
         int id = parseSpotId(idText);
         Map<String, Object> spot = dao.getSpotForEdit(id);
-        if (spot == null) throw new IllegalArgumentException("That study spot was not found.");
+        if (spot == null)
+            throw new IllegalArgumentException("That study spot was not found.");
         return spot;
     }
 
     /**
-     * Saves changes to an existing study spot - same fields and validation as adding
+     * Saves changes to an existing study spot - same fields and validation as
+     * adding
      * one, including admin-added spots and student suggestions the admin already
      * approved.
      *
      * @throws IllegalArgumentException with a message to show the administrator
      */
     public void updateStudySpot(String idText, String name, Integer buildingId, String location, String accessType,
-            int capacity, double latitude, double longitude, String photoPath, String description,
+            int capacity, BigDecimal latitude, BigDecimal longitude, String photoPath, String description,
             String[] amenities, Map<String, String> openingTimes, Map<String, String> closingTimes)
             throws SQLException {
         int id = parseSpotId(idText);
@@ -108,7 +144,8 @@ public class AdminDashboardService {
         return trimmed.isEmpty() ? null : trimmed;
     }
 
-    // openingTimes/closingTimes: day name -> "HH:mm"; a day missing from either map is Closed.
+    // openingTimes/closingTimes: day name -> "HH:mm"; a day missing from either map
+    // is Closed.
     private Map<String, String[]> parseHours(Map<String, String> openingTimes, Map<String, String> closingTimes) {
         Map<String, String[]> hours = new LinkedHashMap<>();
         for (String day : DAYS) {
@@ -137,7 +174,8 @@ public class AdminDashboardService {
      * @throws IllegalArgumentException with a message to show the administrator
      */
     public void setActive(int adminId, String type, String idText, String activeText) throws SQLException {
-        if (!ACTIVE_TYPES.contains(type)) throw new IllegalArgumentException("Unknown item type.");
+        if (!ACTIVE_TYPES.contains(type))
+            throw new IllegalArgumentException("Unknown item type.");
         int id;
         try {
             id = Integer.parseInt(idText);
@@ -164,13 +202,18 @@ public class AdminDashboardService {
         return buildings;
     }
 
-    /** Photo to reuse for a new spot in this building, or null when the building has none. */
+    /**
+     * Photo to reuse for a new spot in this building, or null when the building has
+     * none.
+     */
     public String getBuildingPhoto(Integer buildingId) throws SQLException {
         return buildingId == null ? null : dao.getBuildingPhoto(buildingId);
     }
 
-    // study_spots.latitude/longitude are decimal(9,6): at most 6 digits after the decimal point.
-    private static final Pattern COORDINATE = Pattern.compile("-?\\d+(\\.\\d{1,6})?");
+    // study_spots.latitude/longitude are decimal(18,15): at most 15 digits after
+    // the
+    // decimal point.
+    private static final Pattern COORDINATE = Pattern.compile("-?\\d+(\\.\\d{1,15})?");
 
     /**
      * Parses "latitude, longitude" typed by an administrator.
@@ -178,7 +221,7 @@ public class AdminDashboardService {
      * @return {latitude, longitude}
      * @throws IllegalArgumentException with a message to show the administrator
      */
-    public double[] parseCoordinates(String text) {
+    public BigDecimal[] parseCoordinates(String text) {
         if (text == null || text.isBlank()) {
             throw new IllegalArgumentException("Coordinates are required.");
         }
@@ -189,7 +232,8 @@ public class AdminDashboardService {
         String lat = parts[0].trim();
         String lng = parts[1].trim();
         if (!COORDINATE.matcher(lat).matches() || !COORDINATE.matcher(lng).matches()) {
-            throw new IllegalArgumentException("Latitude and longitude must be numbers with at most 6 decimal places.");
+            throw new IllegalArgumentException(
+                    "Latitude and longitude must be numbers with at most 15 decimal places.");
         }
         BigDecimal latitude = new BigDecimal(lat);
         BigDecimal longitude = new BigDecimal(lng);
@@ -202,18 +246,20 @@ public class AdminDashboardService {
         if (!isOnCampus(latitude.doubleValue(), longitude.doubleValue())) {
             throw new IllegalArgumentException("Coordinates must be on the SJSU main campus.");
         }
-        return new double[] { latitude.doubleValue(), longitude.doubleValue() };
+        return new BigDecimal[] { latitude, longitude };
     }
 
-    // Outline of the SJSU main campus as {latitude, longitude} corners, going around the edge.
-    // Taken from OpenStreetMap (c) OpenStreetMap contributors. Same points as SJSU_CAMPUS in frontend utils/campus.ts.
+    // Outline of the SJSU main campus as {latitude, longitude} corners, going
+    // around the edge.
+    // Taken from OpenStreetMap (c) OpenStreetMap contributors. Same points as
+    // SJSU_CAMPUS in frontend utils/campus.ts.
     private static final double[][] SJSU_CAMPUS = {
-        { 37.335805, -121.885877 }, // 4th St & San Fernando St (King Library corner)
-        { 37.333161, -121.883917 },
-        { 37.331614, -121.882799 }, // 4th St & San Salvador St
-        { 37.334576, -121.876568 }, // 10th St & San Salvador St
-        { 37.338646, -121.879621 }, // 10th St & San Fernando St
-        { 37.337289, -121.882765 },
+            { 37.335805, -121.885877 }, // 4th St & San Fernando St (King Library corner)
+            { 37.333161, -121.883917 },
+            { 37.331614, -121.882799 }, // 4th St & San Salvador St
+            { 37.334576, -121.876568 }, // 10th St & San Salvador St
+            { 37.338646, -121.879621 }, // 10th St & San Fernando St
+            { 37.337289, -121.882765 },
     };
 
     /** True when the point is inside the campus outline (ray casting test). */

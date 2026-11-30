@@ -42,8 +42,8 @@ type AdminBuilding = {
   acronym: string // doesn't dropdown display name
   name: string
   photoUrl?: string // photo of another spot in this building ("" if none)
-  latitude?: number | '' // the building's own location, for autofill ("" if not set)
-  longitude?: number | ''
+  latitude?: string  // the building's own location, for autofill ("" if not set)
+  longitude?: string
   hours?: Record<string, [string, string]> // saved building_hours, e.g. Monday: ["07:00", "01:00"]
 }
 
@@ -55,8 +55,8 @@ export type AdminSpotDetail = {
   locationDetails: string
   accessType: string
   capacity: number
-  latitude: number
-  longitude: number
+  latitude: string
+  longitude: string
   photoPath: string
   description: string
   amenities: string[]

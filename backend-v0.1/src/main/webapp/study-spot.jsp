@@ -79,7 +79,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><%= spot.getName().replace("<", "&lt;") %> | StudyFinder</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/index-DSnW2AlR.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/index-B2sEgFaf.css">
 </head>
 <body>
 <div id="root"></div>
@@ -100,8 +100,8 @@ window.spotDetail = {
   capacity: <%= spot.getCapacity() %>,
   accessType: "<%= js(spot.getAccessType()) %>",
   img: "<%= js(imageUrl) %>",
-  latitude: <%= spot.getLatitude() %>,
-  longitude: <%= spot.getLongitude() %>,
+  latitude: "<%= spot.getLatitude() == null ? "" : spot.getLatitude().toPlainString() %>",
+  longitude: "<%= spot.getLongitude() == null ? "" : spot.getLongitude().toPlainString() %>",
   hours: { today: "<%= js(spot.getToday()) %>", opening: <%= jsOrNull(spot.getOpeningTime()) %>, closing: <%= jsOrNull(spot.getClosingTime()) %>, openNow: <%= spot.getOpenNow() == null ? "null" : spot.getOpenNow() %> },
   amenities: [<% for (int i = 0; i < spot.getAmenities().size(); i++) { SpotDetail.Amenity a = spot.getAmenities().get(i); %>
     { name: "<%= js(a.name()) %>", description: "<%= js(a.description()) %>", notes: "<%= js(a.notes()) %>" }<%= i + 1 < spot.getAmenities().size() ? "," : "" %><% } %>
@@ -156,6 +156,6 @@ document.addEventListener('submit', function (event) {
     });
 });
 </script>
-<script type="module" src="${pageContext.request.contextPath}/assets/index-DqVKyeVB.js"></script>
+<script type="module" src="${pageContext.request.contextPath}/assets/index-CyulY9Al.js"></script>
 </body>
 </html>

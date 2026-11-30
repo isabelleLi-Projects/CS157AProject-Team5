@@ -4,8 +4,8 @@
 -- Coordinates read from Google Maps per building; photo_path points at a real Wikimedia Commons
 -- photo for the buildings that have one (see sql/building_photos/SOURCES.md), NULL otherwise.
 ALTER TABLE `buildings`
-  ADD COLUMN `latitude` decimal(9,6) DEFAULT NULL AFTER `building_name`,
-  ADD COLUMN `longitude` decimal(9,6) DEFAULT NULL AFTER `latitude`,
+  ADD COLUMN `latitude` decimal(18,15) DEFAULT NULL AFTER `building_name`,
+  ADD COLUMN `longitude` decimal(18,15) DEFAULT NULL AFTER `latitude`,
   ADD COLUMN `photo_path` varchar(255) DEFAULT NULL AFTER `longitude`;
 
 UPDATE `buildings` SET `latitude` = 37.335483, `longitude` = -121.885000, `photo_path` = 'king_library.jpg' WHERE `acronym` = 'KING';
