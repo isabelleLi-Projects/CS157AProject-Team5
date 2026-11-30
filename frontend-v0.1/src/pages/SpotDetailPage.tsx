@@ -40,18 +40,39 @@ export default function SpotDetailPage({ spot }: { spot: SpotDetail }) {
   const isGuest = role === 'guest'
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null)
   const [locationError, setLocationError] = useState('')
+  const [checkingLocation, setCheckingLocation] = useState(false)
+  // Set right after a manual recheck resolves, so "still too far" reads as a direct answer
+  // to that click instead of looking like nothing happened. Cleared on the next click.
+  const [justRechecked, setJustRechecked] = useState(false)
 
   const requestLocation = () => {
     if (!navigator.geolocation) {
       setLocationError('Location is not supported by your browser.')
       return
     }
+    setCheckingLocation(true)
+    setJustRechecked(false)
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setUserLocation({ lat: position.coords.latitude, lng: position.coords.longitude })
         setLocationError('')
+        setCheckingLocation(false)
+        setJustRechecked(true)
       },
-      () => setLocationError('Allow location access to see how far away this spot is.')
+      (error) => {
+        // Without a timeout, getCurrentPosition can hang indefinitely on a laptop with no GPS
+        // and OS location services off - the button then looks like it's doing nothing at all.
+        setLocationError(
+          error.code === error.TIMEOUT
+            ? 'Location took too long to respond. Check your device\'s location settings and try again.'
+            : error.code === error.PERMISSION_DENIED
+              ? 'Allow location access to see how far away this spot is.'
+              : 'Could not determine your location. Try again in a moment.',
+        )
+        setCheckingLocation(false)
+        setJustRechecked(false)
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
     )
   }
   const reviewedToday = spot.reviews.some(
@@ -100,10 +121,12 @@ export default function SpotDetailPage({ spot }: { spot: SpotDetail }) {
         {tooFar && role === 'student' && (
           <div role="status" className="flash-error text-sm rounded-xl px-4 py-3 mt-3 flex flex-wrap items-center justify-between gap-2">
             <span>
-              You're more than {MAX_ACTION_MILES} miles from this spot, reporting is turned off.
+              {justRechecked
+                ? `Checked again — you're still more than ${MAX_ACTION_MILES} miles away, reporting stays off.`
+                : `You're more than ${MAX_ACTION_MILES} miles from this spot, reporting is turned off.`}
             </span>
-            <button type="button" onClick={requestLocation} className="btn-link text-sm">
-              I'm closer now, check again
+            <button type="button" onClick={requestLocation} disabled={checkingLocation} className="btn-link text-sm disabled:opacity-50">
+              {checkingLocation ? 'Checking…' : "I'm closer now, check again"}
             </button>
           </div>
         )}
@@ -271,8 +294,8 @@ export default function SpotDetailPage({ spot }: { spot: SpotDetail }) {
               {distance !== null ? (
                 <p className="text-sm text-muted mt-1">About {distance.toFixed(2)} miles away (straight line)</p>
               ) : (
-                <button type="button" onClick={requestLocation} className="btn-link text-xs mt-1">
-                  Show my distance
+                <button type="button" onClick={requestLocation} disabled={checkingLocation} className="btn-link text-xs mt-1 disabled:opacity-50">
+                  {checkingLocation ? 'Checking…' : 'Show my distance'}
                 </button>
               )}
               {locationError && <p className="text-xs text-muted mt-1">{locationError}</p>}
