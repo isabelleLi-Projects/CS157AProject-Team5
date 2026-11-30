@@ -104,20 +104,63 @@ INSERT INTO `building_hours` VALUES (1,'Friday','07:00:00','21:00:00'),
 (10,'Sunday','08:00:00','18:00:00'),
 (10,'Thursday','07:00:00','22:00:00'),
 (10,'Tuesday','07:00:00','22:00:00'),
-(10,'Wednesday','07:00:00','22:00:00');
+(10,'Wednesday','07:00:00','22:00:00'),
+(11,'Friday','07:00:00','22:00:00'),
+(11,'Monday','07:00:00','22:00:00'),
+(11,'Saturday','08:00:00','18:00:00'),
+(11,'Sunday','08:00:00','18:00:00'),
+(11,'Thursday','07:00:00','22:00:00'),
+(11,'Tuesday','07:00:00','22:00:00'),
+(11,'Wednesday','07:00:00','22:00:00'),
+(12,'Friday','07:00:00','22:00:00'),
+(12,'Monday','07:00:00','22:00:00'),
+(12,'Saturday','08:00:00','18:00:00'),
+(12,'Sunday','08:00:00','18:00:00'),
+(12,'Thursday','07:00:00','22:00:00'),
+(12,'Tuesday','07:00:00','22:00:00'),
+(12,'Wednesday','07:00:00','22:00:00'),
+(13,'Friday','07:00:00','22:00:00'),
+(13,'Monday','07:00:00','22:00:00'),
+(13,'Saturday','08:00:00','18:00:00'),
+(13,'Sunday','08:00:00','18:00:00'),
+(13,'Thursday','07:00:00','22:00:00'),
+(13,'Tuesday','07:00:00','22:00:00'),
+(13,'Wednesday','07:00:00','22:00:00'),
+(14,'Friday','07:00:00','22:00:00'),
+(14,'Monday','07:00:00','22:00:00'),
+(14,'Saturday','08:00:00','18:00:00'),
+(14,'Sunday','08:00:00','18:00:00'),
+(14,'Thursday','07:00:00','22:00:00'),
+(14,'Tuesday','07:00:00','22:00:00'),
+(14,'Wednesday','07:00:00','22:00:00'),
+(15,'Friday','07:00:00','22:00:00'),
+(15,'Monday','07:00:00','22:00:00'),
+(15,'Saturday','08:00:00','18:00:00'),
+(15,'Sunday','08:00:00','18:00:00'),
+(15,'Thursday','07:00:00','22:00:00'),
+(15,'Tuesday','07:00:00','22:00:00'),
+(15,'Wednesday','07:00:00','22:00:00');
 
--- Coordinates read from Google Maps for each building (2026-11-28); photo_path is a real building
--- photo from Wikimedia Commons where one exists, NULL otherwise (see sql/building_photos/SOURCES.md).
-INSERT INTO `buildings` VALUES (1,'KING','Dr. Martin Luther King, Jr. Library',37.335483,-121.885000,'king_library.jpg'),
-(2,'SU','Student Union',37.336128,-121.881477,NULL),
-(3,'DC','Dining Commons',37.334067,-121.878512,NULL),
-(4,'ENG','Engineering Building',37.336825,-121.881132,NULL),
-(5,'BBC','Boccardo Business Complex',37.336442,-121.878869,'boccardo_business.jpg'),
-(6,'SCI','Science Building',37.334148,-121.884354,'natural_science_building.jpg'),
-(7,'HB','Health Building',37.334913,-121.881380,NULL),
-(8,'SPXC','Spartan Complex Central',37.334134,-121.882677,NULL),
+-- Coordinates for buildings 1-8 and 11-15 are from SJSU's own interactive map (the
+-- map.sjsu.edu / Concept3D "Atlas" API, read 2026-11-29); 9 (Student Services Center) and
+-- 10 (Computer Center) aren't listed under any category we checked, so those two keep the
+-- coordinates read from Google Maps instead. photo_path is a real building photo from
+-- Wikimedia Commons where one exists, NULL otherwise (see sql/building_photos/SOURCES.md).
+INSERT INTO `buildings` VALUES (1,'KING','Dr. Martin Luther King, Jr. Library',37.335564,-121.885025,'king_library.jpg'),
+(2,'SU','Student Union',37.336369,-121.881165,NULL),
+(3,'DC','Dining Commons',37.334129,-121.878517,NULL),
+(4,'ENG','Engineering Building',37.337151,-121.881737,NULL),
+(5,'BBC','Boccardo Business Complex',37.336731,-121.878723,'boccardo_business.jpg'),
+(6,'SCI','Science Building',37.334759,-121.884514,'natural_science_building.jpg'),
+(7,'HB','Health Building',37.335773,-121.879158,NULL),
+(8,'SPXC','Spartan Complex Central',37.334167,-121.882523,NULL),
 (9,'SSC','Student Services Center',37.339071,-121.881162,NULL),
-(10,'CC','Computer Center',37.335926,-121.883344,NULL);
+(10,'CC','Computer Center',37.335926,-121.883344,NULL),
+(11,'TH','Tower Hall',37.335278,-121.883270,'tower_hall.jpg'),
+(12,'BT','Business Tower',37.337173,-121.878929,NULL),
+(13,'DBH','Dwight Bentel Hall',37.335075,-121.882553,NULL),
+(14,'CCB','Central Classroom Building',37.335541,-121.881927,NULL),
+(15,'CH','Clark Hall',37.336254,-121.882576,NULL);
 
 INSERT INTO `moderates` VALUES (1,11,1,'flagged','Report requires additional review because the information may be inaccurate.','2026-10-09 17:24:32'),
 (2,11,2,'approved','Report reviewed and appears reasonable.','2026-10-09 17:24:32'),
@@ -161,7 +204,12 @@ INSERT INTO `reports` VALUES (1,1,1,'Moderate','Crowded',1,'None','Many students
 (7,7,7,'Quiet','Available',1,'None','Very quiet and lightly occupied.','2026-09-23 09:30:00',25.50),
 (8,8,8,'Moderate','Crowded',1,'None','Room was mostly occupied in the afternoon.','2026-09-23 15:00:00',7.80),
 (9,9,9,'Moderate','Available',1,'None','Computers and tables were available.','2026-09-24 10:30:00',15.25),
-(10,10,10,'Quiet','Available',1,'None','Bright and comfortable study area.','2026-09-24 16:00:00',10.00);
+(10,10,10,'Quiet','Available',1,'None','Bright and comfortable study area.','2026-09-24 16:00:00',10.00),
+(11,1,11,'Moderate','Available',1,'None','Nice spot to sit between classes.','2026-11-29 09:00:00',4.00),
+(12,2,12,'Quiet','Available',1,'None','Good view and not many people around.','2026-11-29 09:10:00',6.50),
+(13,3,13,'Quiet','Available',0,'None','Small but usually free.','2026-11-29 09:20:00',3.00),
+(14,4,14,'Moderate','Crowded',1,'None','Gets busy right before classes start.','2026-11-29 09:30:00',5.00),
+(15,5,15,'Quiet','Available',1,'None','Out of the way and quiet.','2026-11-29 09:40:00',2.50);
 
 INSERT INTO `reviews` VALUES (1,1,1,NULL,'Convenient location with many tables.','2026-09-20 09:30:00',1),
 (2,2,2,NULL,'Very quiet and good for reading.','2026-09-20 10:30:00',1),
@@ -172,7 +220,12 @@ INSERT INTO `reviews` VALUES (1,1,1,NULL,'Convenient location with many tables.'
 (7,7,7,NULL,'Usually quiet and not too crowded.','2026-09-23 10:00:00',1),
 (8,8,8,NULL,'Helpful for residents who need a nearby room.','2026-09-23 15:30:00',1),
 (9,9,9,NULL,'Good computers and plenty of desk space.','2026-09-24 11:00:00',1),
-(10,10,10,NULL,'Bright room with a calm atmosphere.','2026-09-24 16:30:00',1);
+(10,10,10,NULL,'Bright room with a calm atmosphere.','2026-09-24 16:30:00',1),
+(11,6,11,NULL,'Love the historic building, good light.','2026-11-29 09:30:00',1),
+(12,7,12,NULL,'Underrated spot, rarely crowded.','2026-11-29 09:40:00',1),
+(13,8,13,NULL,'Convenient for journalism students.','2026-11-29 09:50:00',1),
+(14,9,14,NULL,'Fine for a quick study session.','2026-11-29 10:00:00',1),
+(15,10,15,NULL,'My favorite quiet spot on campus.','2026-11-29 10:10:00',1);
 
 INSERT INTO `rewards`
 (`reward_id`, `reward_name`, `description`, `points_required`,
@@ -205,16 +258,21 @@ INSERT INTO `students` VALUES (1,'100001',1,245,92),
 (28,'28',0,0,0);
 
 -- Coordinates match the spot's building (see buildings insert above) so map pins land on the real building.
-INSERT INTO `study_spots` VALUES (1,1,'King Library Quiet Study','Seventh floor','Student access',120,'Quiet individual study tables near the library entrance.',1,'2026-08-25 08:00:00',37.335483,-121.885000,'mlk.jpg'),
-(2,2,'Student Union Study Lounge','Second floor lounge','Public access',60,'Open study lounge with tables and charging outlets.',1,'2026-08-25 08:10:00',37.336128,-121.881477,'su.jpeg'),
-(3,3,'Dining Commons Study Area','Upper dining area','Student access',80,'Study tables located away from the main dining area.',1,'2026-08-25 08:20:00',37.334067,-121.878512,'dining_commons.jpg'),
-(4,4,'Engineering Building Study Area','First floor collaborative area','Student access',75,'Collaborative study area for engineering students.',1,'2026-08-25 08:30:00',37.336825,-121.881132,'engineering.jpg'),
-(5,5,'BBC Study Room','Second floor study room','Student access',40,'Business study room with tables and electrical outlets.',1,'2026-08-25 08:40:00',37.336442,-121.878869,'bbc.jpg'),
-(6,6,'Science Building Commons','Main lobby commons','Student access',50,'Open seating area near the Science Building lobby.',1,'2026-08-25 08:50:00',37.334148,-121.884354,'science.jpg'),
-(7,7,'Student Wellness Center Lounge','First floor lounge','Student access',30,'Small lounge area with seating and tables.',1,'2026-08-25 09:00:00',37.334913,-121.881380,'swh.jpg'),
-(8,8,'Spartan Complex Central Study Area','Central commons area','Student access',65,'Study tables near the Spartan Complex Central entrance.',1,'2026-08-25 09:10:00',37.334134,-121.882677,'spartan_complex.jpg'),
+INSERT INTO `study_spots` VALUES (1,1,'King Library Quiet Study','Seventh floor','Student access',120,'Quiet individual study tables near the library entrance.',1,'2026-08-25 08:00:00',37.335564,-121.885025,'mlk.jpg'),
+(2,2,'Student Union Study Lounge','Second floor lounge','Public access',60,'Open study lounge with tables and charging outlets.',1,'2026-08-25 08:10:00',37.336369,-121.881165,'su.jpeg'),
+(3,3,'Dining Commons Study Area','Upper dining area','Student access',80,'Study tables located away from the main dining area.',1,'2026-08-25 08:20:00',37.334129,-121.878517,'dining_commons.jpg'),
+(4,4,'Engineering Building Study Area','First floor collaborative area','Student access',75,'Collaborative study area for engineering students.',1,'2026-08-25 08:30:00',37.337151,-121.881737,'engineering.jpg'),
+(5,5,'BBC Study Room','Second floor study room','Student access',40,'Business study room with tables and electrical outlets.',1,'2026-08-25 08:40:00',37.336731,-121.878723,'bbc.jpg'),
+(6,6,'Science Building Commons','Main lobby commons','Student access',50,'Open seating area near the Science Building lobby.',1,'2026-08-25 08:50:00',37.334759,-121.884514,'science.jpg'),
+(7,7,'Student Wellness Center Lounge','First floor lounge','Student access',30,'Small lounge area with seating and tables.',1,'2026-08-25 09:00:00',37.335773,-121.879158,'swh.jpg'),
+(8,8,'Spartan Complex Central Study Area','Central commons area','Student access',65,'Study tables near the Spartan Complex Central entrance.',1,'2026-08-25 09:10:00',37.334167,-121.882523,'spartan_complex.jpg'),
 (9,9,'Student Services Center Study Area','Main lobby seating area','Public access',25,'Public seating and short-term study tables.',1,'2026-08-25 09:20:00',37.339071,-121.881162,'student_services.jpg'),
-(10,10,'Computer Center Study Area','Computer lab entrance area','Student access',45,'Study tables near computer facilities.',1,'2026-08-25 09:30:00',37.335926,-121.883344,'computer_center.jpg');
+(10,10,'Computer Center Study Area','Computer lab entrance area','Student access',45,'Study tables near computer facilities.',1,'2026-08-25 09:30:00',37.335926,-121.883344,'computer_center.jpg'),
+(11,11,'Tower Hall Lobby Seating','Main lobby','Public access',30,'Historic lobby with tables near the entrance.',1,'2026-11-29 08:00:00',37.335278,-121.883270,'tower_hall.jpg'),
+(12,12,'Business Tower Study Nook','Upper floor lounge','Student access',25,'Quiet seating with a view, between classes.',1,'2026-11-29 08:10:00',37.337173,-121.878929,NULL),
+(13,13,'Dwight Bentel Hall Media Lounge','First floor lounge','Student access',20,'Small lounge near the journalism labs.',1,'2026-11-29 08:20:00',37.335075,-121.882553,NULL),
+(14,14,'Central Classroom Study Nook','Hallway seating','Student access',20,'Seating between classes in the main hallway.',1,'2026-11-29 08:30:00',37.335541,-121.881927,NULL),
+(15,15,'Clark Hall Quiet Corner','Second floor','Student access',20,'Quiet corner away from foot traffic.',1,'2026-11-29 08:40:00',37.336254,-121.882576,NULL);
 
 INSERT INTO `users` VALUES (1,'Charlie Li','charlie.li@sjsu.edu',1,'hash_student_001','active','2026-09-01 16:00:00'),
 (2,'Daniel Kim','daniel.kim@sjsu.edu',1,'hash_student_002','active','2026-09-01 16:10:00'),
