@@ -86,7 +86,3 @@ export const REWARDS: Reward[] = (window.rewards ?? []).map((reward) => ({ ...re
 // Not Crowded = latest report says "Available"; Has Printer = Printers amenity;
 // Recently Updated = every spot, newest report first.
 export const FILTERS = ['All', 'Quiet', 'Not Crowded', 'Open Now', 'Near Me', 'Outlets', 'Has Printer', 'Recently Updated']
-
-//temp code
-console.log('Database study spots:', window.studySpots)
-console.log('React study spots:', STUDY_SPOTS)

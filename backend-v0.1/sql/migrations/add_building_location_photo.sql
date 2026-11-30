@@ -1,3 +1,4 @@
+USE studyfinder;
 -- Run this if your `buildings` table already exists (new installs get this from schema.sql).
 -- Adds a per-building location and photo, separate from study_spots.latitude/longitude/photo_path,
 -- so a building can show a map pin and photo even before any study spot is added inside it.

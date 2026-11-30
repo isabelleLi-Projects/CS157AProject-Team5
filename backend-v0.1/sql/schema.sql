@@ -56,7 +56,7 @@ CREATE TABLE `buildings` (
   PRIMARY KEY (`building_id`),
   UNIQUE KEY `acronym` (`acronym`),
   UNIQUE KEY `building_name` (`building_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 DROP TABLE IF EXISTS `moderates`;
 CREATE TABLE `moderates` (
@@ -108,6 +108,7 @@ CREATE TABLE `reports` (
   `crowdedness` varchar(45) NOT NULL,
   `outlets_available` tinyint DEFAULT NULL,
   `smell_level` varchar(45) DEFAULT NULL,
+  `wifi_quality` varchar(20) DEFAULT NULL,
   `notes` varchar(255) DEFAULT NULL,
   `created_at` datetime DEFAULT NULL,
   `distance_from_spot` decimal(6,2) DEFAULT NULL,
@@ -116,7 +117,7 @@ CREATE TABLE `reports` (
   KEY `fk_reports_studyspots` (`spot_id`),
   CONSTRAINT `fk_reports_students` FOREIGN KEY (`user_id`) REFERENCES `students` (`user_id`),
   CONSTRAINT `fk_reports_studyspots` FOREIGN KEY (`spot_id`) REFERENCES `study_spots` (`spot_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 DROP TABLE IF EXISTS `reviews`;
 CREATE TABLE `reviews` (
@@ -132,7 +133,7 @@ CREATE TABLE `reviews` (
   KEY `fk_reviews_studyspots_idx` (`spot_id`),
   CONSTRAINT `fk_reviews_students` FOREIGN KEY (`user_id`) REFERENCES `students` (`user_id`),
   CONSTRAINT `fk_reviews_studyspots` FOREIGN KEY (`spot_id`) REFERENCES `study_spots` (`spot_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 DROP TABLE IF EXISTS `rewards`;
 CREATE TABLE `rewards` (
@@ -174,7 +175,7 @@ CREATE TABLE `study_spots` (
   `longitude` decimal(18,15) DEFAULT NULL,
   `photo_path` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`spot_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 DROP TABLE IF EXISTS `users`;
 CREATE TABLE `users` (

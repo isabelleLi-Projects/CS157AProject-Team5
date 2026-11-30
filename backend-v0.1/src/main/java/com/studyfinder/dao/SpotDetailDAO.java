@@ -442,6 +442,11 @@ public class SpotDetailDAO {
                 + "SET points = points + 5 "
                 + "WHERE user_id = ?";
 
+        // Audit trail of the review, same pattern as submitReport/rateLatestReport.
+        String insertLog = "INSERT INTO activity_logs "
+                + "(user_id, action_type, target_type, target_id, details, created_at) "
+                + "VALUES (?, 'submit_review', 'review', ?, ?, NOW())";
+
         try (Connection con = DatabaseConnection.getConnection()) {
 
             // Reject the review if the user is too far away.
@@ -480,17 +485,29 @@ public class SpotDetailDAO {
                 }
 
                 // Insert the review.
-                try (PreparedStatement stmt = con.prepareStatement(insertSql)) {
+                int reviewId;
+                try (PreparedStatement stmt = con.prepareStatement(insertSql, Statement.RETURN_GENERATED_KEYS)) {
                     stmt.setInt(1, userId);
                     stmt.setInt(2, spotId);
                     stmt.setInt(3, rating);
                     stmt.setString(4, text);
                     stmt.executeUpdate();
+                    try (ResultSet keys = stmt.getGeneratedKeys()) {
+                        if (!keys.next()) throw new SQLException("New review id was not returned");
+                        reviewId = keys.getInt(1);
+                    }
                 }
 
                 // Award points only after the review is successfully inserted.
                 try (PreparedStatement stmt = con.prepareStatement(addPointsSql)) {
                     stmt.setInt(1, userId);
+                    stmt.executeUpdate();
+                }
+
+                try (PreparedStatement stmt = con.prepareStatement(insertLog)) {
+                    stmt.setInt(1, userId);
+                    stmt.setInt(2, reviewId);
+                    stmt.setString(3, "Submitted a study spot review.");
                     stmt.executeUpdate();
                 }
 

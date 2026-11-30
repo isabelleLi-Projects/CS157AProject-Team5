@@ -29,6 +29,7 @@ export default function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState('')
   const [pending, setPending] = useState<'submit' | 'guest' | null>(null)
+  const [authError, setAuthError] = useState(window.authError ?? '')
 
   const isSignup = mode === 'signup'
   const isVerify = mode === 'verify'
@@ -185,8 +186,9 @@ export default function LoginPage() {
                 label="Full name"
                 value={fullName}
                 onChange={(value) => {
-                  setFullName(value)
-                  clearFieldError('fullName')
+                  setEmail(value)
+                  setAuthError('')
+                  clearFieldError('email')
                 }}
                 autoComplete="name"
                 error={fieldErrors.fullName}
@@ -200,6 +202,7 @@ export default function LoginPage() {
               value={email}
               onChange={(value) => {
                 setEmail(value)
+                setAuthError('')
                 clearFieldError('email')
               }}
               autoComplete="email"
@@ -238,9 +241,9 @@ export default function LoginPage() {
               />
             )}
 
-            {(formError || serverError) && (
+            {(formError || authError) && (
               <p role="alert" className="auth-alert text-sm rounded-xl px-4 py-3">
-                {formError || serverError}
+                {formError || authError}
               </p>
             )}
 
@@ -291,6 +294,15 @@ export default function LoginPage() {
           )}
         </div>
       </main>
+    </div>
+  )
+}
+function FlashBanner({ message }: { message: string }) {
+  if (!message) return null
+
+  return (
+    <div className="flash-error">
+      {message}
     </div>
   )
 }
@@ -379,6 +391,7 @@ function TextField({
           aria-invalid={error ? true : undefined}
           aria-describedby={errorId ?? hintId}
           className={`auth-input ${trailing ? 'pr-16' : ''}`}
+          
         />
         {trailing}
       </div>
