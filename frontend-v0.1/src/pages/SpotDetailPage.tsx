@@ -31,6 +31,7 @@ const noiseLevel = (noise: string) => {
 
 const students = (count: number) => `${count} student${count === 1 ? '' : 's'}`
 
+
 // Same limit the server checks (SpotDetailDAO): students must be within 0.3 miles to rate, report, or review.
 const MAX_ACTION_MILES = 0.3
 
@@ -40,18 +41,70 @@ export default function SpotDetailPage({ spot }: { spot: SpotDetail }) {
   const isGuest = role === 'guest'
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null)
   const [locationError, setLocationError] = useState('')
+  const [locationMessage, setLocationMessage] = useState('')
+  const [locationMessageType, setLocationMessageType] = useState<'success' | 'error' | ''>('')
 
-  const requestLocation = () => {
+  const latest = spot.reports[0]
+  const distance = userLocation
+    ? distanceInMiles(userLocation.lat, userLocation.lng, spot.latitude, spot.longitude)
+    : null
+  // Turn off rating, reporting, and reviewing when the student is too far away: either the page
+  // knows their distance, or the server just sent back its "within 0.3 miles" message.
+  const tooFar = distance !== null ? distance > MAX_ACTION_MILES : (window.flashError ?? '').includes('0.3 miles')
+  const [showTooFarBanner, setShowTooFarBanner] = useState(true)
+
+  const requestLocation = (showMessage = false) => {
+    setLocationError('')
+
+    if (showMessage) {
+      setLocationMessage('')
+      setLocationMessageType('')
+    }
     if (!navigator.geolocation) {
       setLocationError('Location is not supported by your browser.')
       return
     }
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        setUserLocation({ lat: position.coords.latitude, lng: position.coords.longitude })
-        setLocationError('')
+        const newDistance = distanceInMiles(
+          position.coords.latitude,
+          position.coords.longitude,
+          spot.latitude,
+          spot.longitude
+        )
+        setUserLocation({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        })
+
+        if (showMessage) {
+          if (newDistance > MAX_ACTION_MILES) {
+            setLocationMessage("You're still too far away.")
+            setLocationMessageType('error')
+          } else {
+            setLocationMessage('You can now report conditions for this spot!')
+            setLocationMessageType('success')
+          }
+        }
+        setTimeout(() => {
+          setLocationMessage('')
+          setLocationMessageType('')
+        }, 5000)
       },
-      () => setLocationError('Allow location access to see how far away this spot is.')
+      (error) => {
+        if (error.code === error.PERMISSION_DENIED) {
+          setLocationError('Location permission was denied. Please allow location access.')
+        } else if (error.code === error.TIMEOUT) {
+          setLocationError('It took too long to find your location. Please try again.')
+        } else {
+          setLocationError('Unable to find your location. Please try again.')
+        }
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0,
+      }
     )
   }
   const reviewedToday = spot.reviews.some(
@@ -70,13 +123,20 @@ export default function SpotDetailPage({ spot }: { spot: SpotDetail }) {
       .catch(() => {})
   }, [])
 
-  const latest = spot.reports[0]
-  const distance = userLocation
-    ? distanceInMiles(userLocation.lat, userLocation.lng, spot.latitude, spot.longitude)
-    : null
-  // Turn off rating, reporting, and reviewing when the student is too far away: either the page
-  // knows their distance, or the server just sent back its "within 0.3 miles" message.
-  const tooFar = distance !== null ? distance > MAX_ACTION_MILES : (window.flashError ?? '').includes('0.3 miles')
+  useEffect(() => {
+    if (!tooFar) {
+      setShowTooFarBanner(false)
+      return
+    }
+    setShowTooFarBanner(true)
+    const timer = window.setTimeout(() => {
+      setShowTooFarBanner(false)
+    }, 5000)
+  
+    return () => window.clearTimeout(timer)
+  }, [tooFar])
+
+ 
 
   return (
     <div className="app-background min-h-screen">
@@ -97,14 +157,26 @@ export default function SpotDetailPage({ spot }: { spot: SpotDetail }) {
         </a>
 
         <FlashBanner />
-        {tooFar && role === 'student' && (
+        {tooFar && showTooFarBanner && role === 'student' && (
           <div role="status" className="flash-error text-sm rounded-xl px-4 py-3 mt-3 flex flex-wrap items-center justify-between gap-2">
             <span>
               You're more than {MAX_ACTION_MILES} miles from this spot, reporting is turned off.
             </span>
-            <button type="button" onClick={requestLocation} className="btn-link text-sm">
+            <button type="button" onClick={() => requestLocation(true)} className="btn-link text-sm">
               I'm closer now, check again
             </button>
+          </div>
+        )}
+        {/* Loction feedback message after clicking "I'm closer now, check again" */}
+        {locationMessage && locationMessageType === 'success' && (
+          <div role="status" className="flash-success text-sm rounded-xl px-4 py-3 mt-3 flex flex-wrap items-center justify-between gap-2">
+            {locationMessage}
+          </div>
+        )}
+
+        {locationMessage && locationMessageType === 'error' && (
+          <div role="status" className="flash-error text-sm rounded-xl px-4 py-3 mt-3 flex flex-wrap items-center justify-between gap-2">
+            {locationMessage}
           </div>
         )}
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-6 mt-4">
@@ -271,7 +343,7 @@ export default function SpotDetailPage({ spot }: { spot: SpotDetail }) {
               {distance !== null ? (
                 <p className="text-sm text-muted mt-1">About {distance.toFixed(2)} miles away (straight line)</p>
               ) : (
-                <button type="button" onClick={requestLocation} className="btn-link text-xs mt-1">
+                <button type="button" onClick={() => requestLocation(false)} className="btn-link text-xs mt-1">
                   Show my distance
                 </button>
               )}
