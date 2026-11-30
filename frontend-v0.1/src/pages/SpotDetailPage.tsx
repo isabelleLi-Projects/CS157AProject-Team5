@@ -630,7 +630,7 @@ function AddPhotoForm({ spotId, role }: { spotId: number; role: string }) {
           </button>
         </div>
       )}
-      <p className="mt-2 text-[11px] text-muted">Up to 5 photos per spot.</p>
+      {/* <p className="mt-2 text-[11px] text-muted">Up to 5 photos per spot.</p> */}
     </form>
   )
 }

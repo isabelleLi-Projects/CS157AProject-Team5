@@ -243,5 +243,5 @@ window.activityLogs = [<% for (int i=0;i<activityLogs.size();i++) { Map<String,O
 window.verifications = [<% for (int i=0;i<verifications.size();i++) { Map<String,Object> row=verifications.get(i); %>{reportId:<%= row.get("report_id") %>,userId:<%= row.get("user_id") %>,result:"<%= js((String) row.get("result")) %>"}<%= i+1<verifications.size()?",":"" %><% } %>];
 </script>
 
-<script type="module" src="${pageContext.request.contextPath}/assets/index-C2SKSO0l.js"></script>
+<script type="module" src="${pageContext.request.contextPath}/assets/index-BVMbhTew.js"></script>
 </body></html>
