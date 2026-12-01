@@ -9,9 +9,16 @@ export default function RewardDetails({
     rewards,
     points,
 }: RewardDetailsProps) {
+    // Out-of-stock rewards go at the end of the list, instead of wherever they happen to fall.
+    const sortedRewards = [...rewards].sort((a, b) => {
+        const aOut = a.stock === 0
+        const bOut = b.stock === 0
+        return aOut === bOut ? 0 : aOut ? 1 : -1
+    })
+
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {rewards.map((reward) => {
+            {sortedRewards.map((reward) => {
                 const pointsNeeded = Math.max(reward.pts - points, 0)
                 const progress = reward.pts > 0
                     ? Math.min(Math.max((points / reward.pts) * 100, 0), 100)

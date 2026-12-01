@@ -107,7 +107,7 @@ export default function AdminDashboard() {
               {banner.error || banner.message}
             </p>
           )}
-          {activeTab === 'Dashboard' ? <DashboardHome data={data} counts={counts} onNavigate={goToTab} /> : <AdminSection tab={activeTab} data={data} />}
+          {activeTab === 'Dashboard' ? <DashboardHome data={data} counts={counts} onNavigate={goToTab} /> : <AdminSection tab={activeTab} data={data} onNavigate={goToTab} />}
         </main>
       </div>
     </div>
@@ -198,8 +198,9 @@ function PhotoToggle({ row }: { row: AdminRow }) {
   )
 }
 
-// Student suggestions waiting for review, with Approve (spot goes live, student +15 points) and Reject (stays hidden).
-function SuggestionList({ rows }: { rows: AdminRow[] }) {
+// Student suggestions waiting for review, with Edit (fix details before deciding),
+// Approve (spot goes live, student +15 points), and Reject (stays hidden).
+function SuggestionList({ rows, onEdit }: { rows: AdminRow[]; onEdit?: (id: number) => void }) {
   if (!rows.length) return <EmptyState title="No suggestions to review" text="When a student suggests a study spot, it shows up here." />
   return (
     <div className="divide-y divide-[#e2ddd5]">
@@ -236,6 +237,11 @@ function SuggestionList({ rows }: { rows: AdminRow[] }) {
             )}
           </div>
           <div className="flex shrink-0 gap-2">
+            {onEdit && (
+              <button type="button" className="btn-secondary px-3 py-1.5 text-xs" onClick={() => onEdit(row.id)}>
+                Edit
+              </button>
+            )}
             {(['approve', 'reject'] as const).map((decision) => (
               <form key={decision} method="post" action={`${window.studyFinderContext ?? ''}/admin-action`}>
                 <input type="hidden" name="action" value="reviewSuggestion" />
@@ -279,13 +285,18 @@ function EmptyState({ title, text }: { title: string; text: string }) {
   return <div className="rounded-xl bg-[#f7f4ef] p-6 text-center"><p className="text-sm font-medium text-main">{title}</p><p className="mt-1 text-xs text-muted">{text}</p></div>
 }
 
-function AdminSection({ tab, data }: { tab: AdminTab; data: AdminDashboardData }) {
-  // A spot picked from "Existing study spots" to edit (Add Study Spot tab only); cleared when the admin leaves the tab.
+function AdminSection({ tab, data, onNavigate }: { tab: AdminTab; data: AdminDashboardData; onNavigate: (tab: AdminTab) => void }) {
+  // A spot picked from "Existing study spots" or "Suggested Spots" to edit (Add Study Spot tab only); cleared when the admin leaves the tab.
   const [editingSpotId, setEditingSpotId] = useState<number | null>(null)
   useEffect(() => {
     if (tab !== 'Add Study Spot') setEditingSpotId(null)
   }, [tab])
   const editing = editingSpotId == null ? undefined : (window.adminSpotDetails ?? []).find((spot) => spot.id === editingSpotId)
+  // Editing a suggestion jumps to the Add Study Spot tab, where the edit form already lives.
+  const editSuggestion = (id: number) => {
+    onNavigate('Add Study Spot')
+    setEditingSpotId(id)
+  }
 
   const titles: Record<AdminTab, string> = { Dashboard: 'Dashboard', 'Add Study Spot': 'Manage study spots', 'Suggested Spots': 'Spots suggested by students', 'Student Photos': 'Photos added by students', 'Reported Students': 'Reported students', 'Add Rewards': 'Manage rewards', Reports: 'Reports', Reviews: 'Reviews', 'All Users': 'All users', 'Historical Trends': 'Historical trends' }
   const rows = tab === 'Reports' ? data.reports : tab === 'Reviews' ? data.reviews : tab === 'Reported Students' ? data.activityLogs : tab === 'All Users' ? data.users : []
@@ -294,5 +305,5 @@ function AdminSection({ tab, data }: { tab: AdminTab; data: AdminDashboardData }
   }
   // Tabs whose rows can be made active/inactive.
   const toggle: ToggleTarget | undefined = tab === 'Reports' ? { type: 'report', tab } : tab === 'Reviews' ? { type: 'review', tab } : tab === 'All Users' ? { type: 'student', tab } : undefined
-  return <section><div className="mb-6"><p className="text-sm text-muted">Administration</p><h1 className="font-display text-3xl text-main">{titles[tab]}</h1></div><div className="surface-background standard-border rounded-2xl p-5">{tab === 'Add Study Spot' ? <SpotForm key={editing?.id ?? 'new'} editing={editing} onCancelEdit={() => setEditingSpotId(null)} /> : tab === 'Suggested Spots' ? <SuggestionList rows={data.suggestions ?? []} /> : tab === 'Student Photos' ? <PhotoList rows={data.photos ?? []} /> : tab === 'Add Rewards' ? <RewardForm /> : <ActivityList rows={rows ?? []} showStatus toggle={toggle} />}</div>{tab === 'Add Study Spot' && <div className="surface-background standard-border mt-6 rounded-2xl p-5"><h2 className="mb-4 font-display text-xl text-main">Existing study spots</h2><p className="mb-3 text-xs text-muted">Edit works for admin-added spots and for a student's suggestion once approved.</p><ActivityList rows={data.spots ?? []} showStatus toggle={{ type: 'spot', tab }} onEdit={setEditingSpotId} /></div>}</section>
+  return <section><div className="mb-6"><p className="text-sm text-muted">Administration</p><h1 className="font-display text-3xl text-main">{titles[tab]}</h1></div><div className="surface-background standard-border rounded-2xl p-5">{tab === 'Add Study Spot' ? <SpotForm key={editing?.id ?? 'new'} editing={editing} onCancelEdit={() => setEditingSpotId(null)} /> : tab === 'Suggested Spots' ? <SuggestionList rows={data.suggestions ?? []} onEdit={editSuggestion} /> : tab === 'Student Photos' ? <PhotoList rows={data.photos ?? []} /> : tab === 'Add Rewards' ? <RewardForm /> : <ActivityList rows={rows ?? []} showStatus toggle={toggle} />}</div>{tab === 'Add Study Spot' && <div className="surface-background standard-border mt-6 rounded-2xl p-5"><h2 className="mb-4 font-display text-xl text-main">Existing study spots</h2><p className="mb-3 text-xs text-muted">Edit works for admin-added spots here, and for a student's suggestion from the Suggested Spots tab.</p><ActivityList rows={data.spots ?? []} showStatus toggle={{ type: 'spot', tab }} onEdit={setEditingSpotId} /></div>}</section>
 }
