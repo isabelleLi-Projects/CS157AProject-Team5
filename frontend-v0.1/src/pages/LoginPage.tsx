@@ -186,9 +186,9 @@ export default function LoginPage() {
                 label="Full name"
                 value={fullName}
                 onChange={(value) => {
-                  setEmail(value)
+                  setFullName(value)
                   setAuthError('')
-                  clearFieldError('email')
+                  clearFieldError('fullName')
                 }}
                 autoComplete="name"
                 error={fieldErrors.fullName}

@@ -79,7 +79,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><%= spot.getName().replace("<", "&lt;") %> | StudyFinder</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/index-B2sEgFaf.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/index-D1UIYfHb.css">
 </head>
 <body>
 <div id="root"></div>
@@ -156,6 +156,6 @@ document.addEventListener('submit', function (event) {
     });
 });
 </script>
-<script type="module" src="${pageContext.request.contextPath}/assets/index--YLv7QBB.js"></script>
+<script type="module" src="${pageContext.request.contextPath}/assets/index-DAvhurxs.js"></script>
 </body>
 </html>
