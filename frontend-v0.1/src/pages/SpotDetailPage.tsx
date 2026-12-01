@@ -44,17 +44,14 @@ export default function SpotDetailPage({ spot }: { spot: SpotDetail }) {
   const [locationMessage, setLocationMessage] = useState('')
   const [locationMessageType, setLocationMessageType] = useState<'success' | 'error' | ''>('')
 
-  const latest = spot.reports[0]
-  const distance = userLocation
-    ? distanceInMiles(userLocation.lat, userLocation.lng, spot.latitude, spot.longitude)
-    : null
-  // Turn off rating, reporting, and reviewing when the student is too far away: either the page
-  // knows their distance, or the server just sent back its "within 0.3 miles" message.
-  const tooFar = distance !== null ? distance > MAX_ACTION_MILES : (window.flashError ?? '').includes('0.3 miles')
   const [showTooFarBanner, setShowTooFarBanner] = useState(true)
 
   const requestLocation = (showMessage = false) => {
     setLocationError('')
+    if (!hasValidCoordinates) {
+      setLocationError('Study spot coordinates are unavailable.')
+      return
+    }
 
     if (showMessage) {
       setLocationMessage('')
@@ -69,8 +66,8 @@ export default function SpotDetailPage({ spot }: { spot: SpotDetail }) {
         const newDistance = distanceInMiles(
           position.coords.latitude,
           position.coords.longitude,
-          spot.latitude,
-          spot.longitude
+          Number(spot.latitude),
+          Number(spot.longitude)
         )
         setUserLocation({
           lat: position.coords.latitude,
@@ -123,40 +120,30 @@ export default function SpotDetailPage({ spot }: { spot: SpotDetail }) {
       .catch(() => { })
   }, [])
 
-const latest = spot.reports[0]
-const hasValidCoordinates =
-  spot.latitude.trim() !== '' &&
-  spot.longitude.trim() !== '' &&
-  Number.isFinite(Number(spot.latitude)) &&
-  Number.isFinite(Number(spot.longitude))
+  const latest = spot.reports[0]
+  const hasValidCoordinates =
+    spot.latitude.trim() !== '' &&
+    spot.longitude.trim() !== '' &&
+    Number.isFinite(Number(spot.latitude)) &&
+    Number.isFinite(Number(spot.longitude))
 
-const distance = userLocation && hasValidCoordinates
-  ? distanceInMiles(
+  const distance = userLocation && hasValidCoordinates
+    ? distanceInMiles(
       userLocation.lat,
       userLocation.lng,
       Number(spot.latitude),
       Number(spot.longitude)
     )
-  : null
+    : null
 
-// Turn off rating, reporting, and reviewing when the student is too far away.
-const tooFar = distance !== null
-  ? distance > MAX_ACTION_MILES
-  : (window.flashError ?? '').includes('0.3 miles')
+  // Turn off rating, reporting, and reviewing when the student is too far away.
+  const tooFar = distance !== null
+    ? distance > MAX_ACTION_MILES
+    : (window.flashError ?? '').includes('0.3 miles')
 
-useEffect(() => {
-  if (!tooFar) {
-    setShowTooFarBanner(false)
-    return
-  }
-
-  setShowTooFarBanner(true)
-  const timer = window.setTimeout(() => {
-    setShowTooFarBanner(false)
-  }, 5000)
-
-  return () => window.clearTimeout(timer)
-}, [tooFar])
+  useEffect(() => {
+    setShowTooFarBanner(tooFar)
+  }, [tooFar])
 
   return (
     <div className="app-background min-h-screen">
