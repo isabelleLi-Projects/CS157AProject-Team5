@@ -105,11 +105,16 @@
             adminReviews = admin.getReviews();
             adminUsers = admin.getUsers();
             adminSpots = admin.getAllSpots();
+            adminSuggestions = new com.studyfinder.service.SpotSuggestionService().getPendingSuggestions();
+            // The Edit form needs these details for admin-added/approved spots AND
+            // spots still waiting for review, so the admin can fix a suggestion before deciding.
             adminSpotDetails = new java.util.ArrayList<>();
             for (Map<String, Object> row : adminSpots) {
                 adminSpotDetails.add(admin.getSpotForEdit(String.valueOf(row.get("id"))));
             }
-            adminSuggestions = new com.studyfinder.service.SpotSuggestionService().getPendingSuggestions();
+            for (Map<String, Object> row : adminSuggestions) {
+                adminSpotDetails.add(admin.getSpotForEdit(String.valueOf(row.get("id"))));
+            }
             try { adminPhotos = new com.studyfinder.service.SpotPhotoService().getRecentPhotosForAdmin(); } catch (SQLException ignored) { /* run add_spot_photos.sql */ }
             adminActivity = admin.getActivityLogs();
             adminRedemptions = admin.getRecentRedemptions();
@@ -243,5 +248,5 @@ window.activityLogs = [<% for (int i=0;i<activityLogs.size();i++) { Map<String,O
 window.verifications = [<% for (int i=0;i<verifications.size();i++) { Map<String,Object> row=verifications.get(i); %>{reportId:<%= row.get("report_id") %>,userId:<%= row.get("user_id") %>,result:"<%= js((String) row.get("result")) %>"}<%= i+1<verifications.size()?",":"" %><% } %>];
 </script>
 
-<script type="module" src="${pageContext.request.contextPath}/assets/index-BidPcRhN.js"></script>
+<script type="module" src="${pageContext.request.contextPath}/assets/index-DnmG8zvs.js"></script>
 </body></html>

@@ -368,9 +368,9 @@ public class AdminDashboardDAO {
 
     /**
      * One study spot's editable fields, plus its checked amenity names, for the admin
-     * Edit form. Works on any spot in {@link #getAllSpots()} - admin-added or a
-     * student's suggestion the admin already approved - there is nothing
-     * student-suggested spots have that admin-added ones don't.
+     * Edit form. Works on any spot id - admin-added, an approved suggestion, or one
+     * still pending review - there is nothing student-suggested spots have that
+     * admin-added ones don't.
      *
      * @return null if no spot with that id exists
      */

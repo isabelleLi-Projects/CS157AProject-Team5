@@ -56,8 +56,9 @@ public class AdminActionServlet extends HttpServlet {
                 addStudySpot(request, service);
 
             } else if ("editSpot".equals(action)) {
-                // Admins can edit any spot in the "Existing study spots" list - admin-added
-                // or a student's suggestion already approved.
+                // Admins can edit any study spot by id - admin-added, an approved
+                // suggestion ("Existing study spots"), or one still pending review
+                // ("Suggested Spots").
                 editStudySpot(request, service);
 
             } else if ("reviewSuggestion".equals(action)) {

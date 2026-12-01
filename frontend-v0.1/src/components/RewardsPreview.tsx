@@ -20,7 +20,12 @@ export default function RewardsPreview({ points, rewards, onViewRewards }: Rewar
   const ptsToNext = canRedeem ? 0 : Math.max(nextReward.pts - points, 0)
   const progress = Math.min((points / nextReward.pts) * 100, 100)
 
-
+  // Out-of-stock rewards go at the end of the list, instead of wherever they happen to fall.
+  const sortedRewards = [...rewards].sort((a, b) => {
+    const aOut = a.stock != null && a.stock <= 0
+    const bOut = b.stock != null && b.stock <= 0
+    return aOut === bOut ? 0 : aOut ? 1 : -1
+  })
 
   return (
     <section className="mb-8 primary-background rounded-2xl p-5 text-white relative overflow-hidden">
@@ -48,7 +53,7 @@ export default function RewardsPreview({ points, rewards, onViewRewards }: Rewar
       </div>
 
       <div className="flex gap-4 overflow-x-auto pb-3">
-        {rewards.map((reward) => {
+        {sortedRewards.map((reward) => {
           const outOfStock = reward.stock != null && reward.stock <= 0
           const cannotAfford = points < reward.pts
           const unavailable = outOfStock || cannotAfford
