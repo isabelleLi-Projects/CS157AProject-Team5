@@ -56,7 +56,7 @@ CREATE TABLE `buildings` (
   PRIMARY KEY (`building_id`),
   UNIQUE KEY `acronym` (`acronym`),
   UNIQUE KEY `building_name` (`building_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 DROP TABLE IF EXISTS `moderates`;
 CREATE TABLE `moderates` (
@@ -175,7 +175,7 @@ CREATE TABLE `study_spots` (
   `longitude` decimal(18,15) DEFAULT NULL,
   `photo_path` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`spot_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 DROP TABLE IF EXISTS `users`;
 CREATE TABLE `users` (

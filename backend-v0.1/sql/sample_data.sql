@@ -139,7 +139,14 @@ INSERT INTO `building_hours` VALUES (1,'Friday','07:00:00','21:00:00'),
 (15,'Sunday','08:00:00','18:00:00'),
 (15,'Thursday','07:00:00','22:00:00'),
 (15,'Tuesday','07:00:00','22:00:00'),
-(15,'Wednesday','07:00:00','22:00:00');
+(15,'Wednesday','07:00:00','22:00:00'),
+(16,'Friday','00:00:00','23:59:00'),
+(16,'Monday','00:00:00','23:59:00'),
+(16,'Saturday','00:00:00','23:59:00'),
+(16,'Sunday','00:00:00','23:59:00'),
+(16,'Thursday','00:00:00','23:59:00'),
+(16,'Tuesday','00:00:00','23:59:00'),
+(16,'Wednesday','00:00:00','23:59:00');
 
 -- Coordinates for buildings 1-8 and 11-15 are from SJSU's own interactive map (the
 -- map.sjsu.edu / Concept3D "Atlas" API, read 2026-11-29); 9 (Student Services Center) and
@@ -160,7 +167,8 @@ INSERT INTO `buildings` VALUES (1,'KING','Dr. Martin Luther King, Jr. Library',3
 (12,'BT','Business Tower',37.337173,-121.878929,NULL),
 (13,'DBH','Dwight Bentel Hall',37.335075,-121.882553,NULL),
 (14,'CCB','Central Classroom Building',37.335541,-121.881927,NULL),
-(15,'CH','Clark Hall',37.336254,-121.882576,NULL);
+(15,'CH','Clark Hall',37.336254,-121.882576,NULL),
+(16,'TL','Tower Lawn',37.335400,-121.883500,NULL);
 
 INSERT INTO `moderates` VALUES (1,11,1,'flagged','Report requires additional review because the information may be inaccurate.','2026-10-09 17:24:32'),
 (2,11,2,'approved','Report reviewed and appears reasonable.','2026-10-09 17:24:32'),
@@ -278,7 +286,8 @@ INSERT INTO `study_spots` VALUES (1,1,'King Library Quiet Study','Seventh floor'
 (12,12,'Business Tower Study Nook','Upper floor lounge','Student access',25,'Quiet seating with a view, between classes.',1,'2026-11-29 08:10:00',37.337173,-121.878929,NULL),
 (13,13,'Dwight Bentel Hall Media Lounge','First floor lounge','Student access',20,'Small lounge near the journalism labs.',1,'2026-11-29 08:20:00',37.335075,-121.882553,NULL),
 (14,14,'Central Classroom Study Nook','Hallway seating','Student access',20,'Seating between classes in the main hallway.',1,'2026-11-29 08:30:00',37.335541,-121.881927,NULL),
-(15,15,'Clark Hall Quiet Corner','Second floor','Student access',20,'Quiet corner away from foot traffic.',1,'2026-11-29 08:40:00',37.336254,-121.882576,NULL);
+(15,15,'Clark Hall Quiet Corner','Second floor','Student access',20,'Quiet corner away from foot traffic.',1,'2026-11-29 08:40:00',37.336254,-121.882576,NULL),
+(16,16,'Tower Lawn Outdoor Seating','Open lawn','Public access',100,'Outdoor lawn seating, open around the clock.',1,'2026-12-01 09:00:00',37.335400,-121.883500,NULL);
 
 INSERT INTO `users` VALUES (1,'Charlie Li','charlie.li@sjsu.edu',1,'hash_student_001','active','2026-09-01 16:00:00'),
 (2,'Daniel Kim','daniel.kim@sjsu.edu',1,'hash_student_002','active','2026-09-01 16:10:00'),
