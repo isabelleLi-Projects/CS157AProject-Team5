@@ -1,16 +1,16 @@
 package com.studyfinder.service;
 
+import java.security.SecureRandom;
+
 import com.studyfinder.dao.UserDAO;
 import com.studyfinder.model.SessionUser;
 import com.studyfinder.model.User;
 import com.studyfinder.util.AuthSession;
 import com.studyfinder.util.AuthValidator;
 import com.studyfinder.util.PasswordUtil;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
-
-import java.sql.SQLException;
-import java.security.SecureRandom;
 
 /** Login and signup business logic used by login.jsp; it does not return JSON. */
 public class AuthService {
