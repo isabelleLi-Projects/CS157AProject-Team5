@@ -1,4 +1,4 @@
-USE studyfinder;
+USE studyfinder_test;
 
 -- Users
 INSERT INTO `users` VALUES (1,'Charlie Li','charlie.li@sjsu.edu',1,'hash_student_001','active','2026-09-01 23:00:00');
@@ -47,25 +47,25 @@ INSERT INTO `administrators` VALUES (28,'super_admin');
 
 
 -- Students
-INSERT INTO `students` VALUES (1,'100001',1,245,92);
-INSERT INTO `students` VALUES (2,'100002',1,180,88);
-INSERT INTO `students` VALUES (3,'100003',1,320,96);
-INSERT INTO `students` VALUES (4,'100004',0,75,79);
-INSERT INTO `students` VALUES (5,'100005',1,410,98);
-INSERT INTO `students` VALUES (6,'100006',1,125,84);
-INSERT INTO `students` VALUES (7,'100007',0,90,82);
-INSERT INTO `students` VALUES (8,'100008',1,275,91);
-INSERT INTO `students` VALUES (9,'100009',1,150,87);
-INSERT INTO `students` VALUES (10,'100010',1,360,95);
-INSERT INTO `students` VALUES (21,'21',0,0,0);
-INSERT INTO `students` VALUES (22,'22',0,0,0);
-INSERT INTO `students` VALUES (23,'23',0,0,0);
-INSERT INTO `students` VALUES (28,'28',0,12,0);
-INSERT INTO `students` VALUES (29,'TEST001',0,55,1);
-INSERT INTO `students` VALUES (31,'002',0,2,3);
-INSERT INTO `students` VALUES (32,'003',0,8,0);
-INSERT INTO `students` VALUES (33,'004',0,0,0);
-INSERT INTO `students` VALUES (34,'005',0,0,0);
+INSERT INTO `students` VALUES (1,1,245,92);
+INSERT INTO `students` VALUES (2,1,180,88);
+INSERT INTO `students` VALUES (3,1,320,96);
+INSERT INTO `students` VALUES (4,0,75,79);
+INSERT INTO `students` VALUES (5,1,410,98);
+INSERT INTO `students` VALUES (6,1,125,84);
+INSERT INTO `students` VALUES (7,0,90,82);
+INSERT INTO `students` VALUES (8,1,275,91);
+INSERT INTO `students` VALUES (9,1,150,87);
+INSERT INTO `students` VALUES (10,1,360,95);
+INSERT INTO `students` VALUES (21,0,0,0);
+INSERT INTO `students` VALUES (22,0,0,0);
+INSERT INTO `students` VALUES (23,0,0,0);
+INSERT INTO `students` VALUES (28,0,12,0);
+INSERT INTO `students` VALUES (29,0,55,1);
+INSERT INTO `students` VALUES (31,0,2,3);
+INSERT INTO `students` VALUES (32,0,8,0);
+INSERT INTO `students` VALUES (33,0,0,0);
+INSERT INTO `students` VALUES (34,0,0,0);
 
 
 -- Amenities

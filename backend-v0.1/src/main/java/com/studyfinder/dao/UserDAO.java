@@ -38,7 +38,7 @@ public class UserDAO {
             + "VALUES (?, ?, ?, 1, 'active')";
 
     private static final String CREATE_STUDENT =
-            "INSERT INTO students (user_id, student_id) VALUES (?, ?)";
+            "INSERT INTO students (user_id) VALUES (?)";
 
     /** Returns the user with this email, or null if there is none. Email must already be lowercase. */
     public User findByEmail(String email) throws SQLException {
@@ -116,9 +116,6 @@ public class UserDAO {
                 }
 
                 studentStmt.setInt(1, userId);
-                // The current signup form does not collect student_id.
-                // Use the generated user_id as a temporary numeric student_id.
-                studentStmt.setString(2, String.valueOf(userId));
                 studentStmt.executeUpdate();
                 con.commit();
                 return userId;

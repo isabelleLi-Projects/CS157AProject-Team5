@@ -1,6 +1,6 @@
-DROP DATABASE IF EXISTS studyfinder;
-CREATE DATABASE studyfinder;
-USE studyfinder;
+DROP DATABASE IF EXISTS studyfinder_test;
+CREATE DATABASE studyfinder_test;
+USE studyfinder_test;
 
 CREATE TABLE `users` (
   `user_id` int NOT NULL AUTO_INCREMENT,
@@ -23,12 +23,10 @@ CREATE TABLE `administrators` (
 
 CREATE TABLE `students` (
   `user_id` int NOT NULL,
-  `student_id` varchar(20) NOT NULL,
   `location_permission` tinyint NOT NULL DEFAULT '0',
   `points` int NOT NULL DEFAULT '0',
   `trust_score` int NOT NULL DEFAULT '0',
   PRIMARY KEY (`user_id`),
-  UNIQUE KEY `student_id_UNIQUE` (`student_id`),
   CONSTRAINT `fk_students_users` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)
 );
 
