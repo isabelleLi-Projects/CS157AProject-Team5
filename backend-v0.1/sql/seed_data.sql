@@ -1,4 +1,4 @@
-USE studyfinder_test;
+USE studyfinder;
 
 -- Users
 INSERT INTO `users` VALUES (1,'Charlie Li','charlie.li@sjsu.edu',1,'hash_student_001','active','2026-09-01 23:00:00');

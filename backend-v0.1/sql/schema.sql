@@ -1,6 +1,6 @@
-DROP DATABASE IF EXISTS studyfinder_test;
-CREATE DATABASE studyfinder_test;
-USE studyfinder_test;
+DROP DATABASE IF EXISTS studyfinder;
+CREATE DATABASE studyfinder;
+USE studyfinder;
 
 CREATE TABLE `users` (
   `user_id` int NOT NULL AUTO_INCREMENT,

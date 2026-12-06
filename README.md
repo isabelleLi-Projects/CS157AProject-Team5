@@ -1,33 +1,69 @@
-# SJSU Study Finder organized source
+# SJSU StudyFinder organized source
 
-React + Vite + Tailwind CSS project 
-
-- Runtime: React 19 and React DOM 19
-- Styling: Tailwind CSS v4 with the `@tailwindcss/vite` plugin
-- Build tooling: Vite 8, TypeScript 5.7, and `@vitejs/plugin-react`
-- Formatting: oxfmt
+Technology stack
+- Frontend: React 19, TypeScript, Vite, Tailwind CSS, Leaflet, and React Leaflet
+- Backend: Java 17, JSP, Jakarta Servlets, Maven, and Apache Tomcat
+- Database: MySQL
+- Email: SMTP for SJSU email verification and reward delivery
+- Architecture: Three-tier architecture
 
 ## Running the JSP/MySQL version
 
-The study-spots page is served directly by `study-spots.jsp`. It loads data through
-`StudySpotService`, which calls `StudySpotDAO`; the DAO is the only layer that
-executes SQL. No study-spot servlet is required.
+The study-spots page is served directly by `study-spots.jsp`. It loads data through `StudySpotService`, which calls `StudySpotDAO`; the DAO is the only layer that executes SQL. No study-spot servlet is required.
 
-## Frontend Dependencies
+## Authentication email setup
 
-The frontend uses Leaflet to display study-spot maps.
+Signup uses the JSP `login.jsp` page and sends a six-digit verification code before creating the user. Configure these environment variables in the Eclipse Tomcat server's **Arguments > Environment** tab:
 
-Leaflet packages:
+```text
+STUDYFINDER_SMTP_HOST=smtp.gmail.com
+STUDYFINDER_SMTP_PORT=587
+STUDYFINDER_SMTP_USER=your-email@gmail.com
+STUDYFINDER_SMTP_PASSWORD=your-gmail-app-password
+STUDYFINDER_SMTP_FROM=your-email@gmail.com
+```
 
-- `leaflet` — core map library
-- `react-leaflet` — React components for Leaflet
-- `@types/leaflet` — TypeScript definitions for Leaflet
+The SMTP account needs an app password; do not use the normal Gmail password. The database connection variables remain:
 
-Install them with:
+```text
+STUDYFINDER_DB_URL=jdbc:mysql://127.0.0.1:3306/studyfinder?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+STUDYFINDER_DB_USER=root
+STUDYFINDER_DB_PASSWORD=your_mysql_password
+```
+
+# StudyFinder Backend
+
+## Requirements
+
+- Java 17 or newer
+- Maven
+- MySQL
+- Eclipse or another Java IDE
+
+MySQL Connector/J is already included as a Maven dependency in `backend-v0.1/pom.xml`. Maven downloads it automatically when the backend is built with:
 
 ```bash
-npm install leaflet react-leaflet
-npm install --save-dev @types/leaflet
+mvn clean package
+
+## Database Setup
+
+1. Start MySQL.
+
+2a. From the project folder, run to create and delete tables:
+The username `root` is commonly used for a local MySQL administrator account, but it may be different for each user. 
+Replace `root` with your own MySQL username if necessary.
+
+From the project root, create the database and tables:
+
+```bash
+mysql -u YOUR_MYSQL_USERNAME -p < backend-v0.1/sql/schema.sql
+```
+
+2b. From the project folder, run to insert sample data:
+```bash
+mysql -u YOUR_MYSQL_USERNAME -p < backend-v0.1/sql/seed_data.sql
+```
+
 
 ## Database Configuration
 
@@ -77,68 +113,69 @@ The terminal variables are temporary and must be configured again when opening a
 
 - Replace `your_mysql_password` with your own local MySQL password.
 - Do not commit real passwords or database credentials to Git.
-- The database name `studyfinder_db` must match the database name in `sql/schema.sql`.
+- The database name `studyfinder` must match the database name in `sql/schema.sql` and `sql/seed_data.sql`.
 - Each team member must configure their own local MySQL connection.
 
+## Frontend dependencies
 
-## Open this webpage
-Deploy `backend-v0.1/target/SJSUStudyFinder.war` to Tomcat and open:
+All frontend dependencies are listed in `frontend-v0.1/package.json`.
+
+Install them with:
+
+```bash
+cd "$PROJECT_DIR/frontend-v0.1"
+npm install
+```
+
+## How to run the Application:
+
+1. Define `PROJECT_DIR` and `TOMCAT_DIR` with your own paths before using them:
+
+Replace the example values with the locations on your own computer.
+
+```bash
+PROJECT_DIR="/path/to/CS157AProject-Team5"
+TOMCAT_DIR="/path/to/apache-tomcat-11.0.25"
+```
+
+2. Build the Frontend
+
+```bash
+cd "$PROJECT_DIR/frontend-v0.1"
+npm install
+npm run build
+```
+
+3. Copy the frontend build files into the backend
+
+```bash
+cd "$PROJECT_DIR"
+cp frontend-v0.1/dist/assets/*.js backend-v0.1/src/main/webapp/assets/
+cp frontend-v0.1/dist/assets/*.css backend-v0.1/src/main/webapp/assets/
+```
+
+4. Copy uploaded photos (optional)
+If you are updating an existing installation and need to preserve uploaded photos, run:
+
+```bash
+cp -R "$TOMCAT_DIR/webapps/SJSUStudyFinder/assets/"{study_spots,rewards,spot_photos} "$PROJECT_DIR/backend-v0.1/src/main/webapp/assets/"
+```
+
+5. Build and package the backend
+```bash
+cd "$PROJECT_DIR/backend-v0.1"
+mvn clean package
+```
+
+6. Copy the WAR file to Tomcat
+```bash
+cp target/SJSUStudyFinder.war "$TOMCAT_DIR/webapps/"
+```
+
+7. Start Tomcat
+```bash
+"$TOMCAT_DIR/bin/catalina.sh" run
+```
+
+8. Open the webpage at: 
 `http://localhost:8080/SJSUStudyFinder/study-spots.jsp`
-
-The login, signup, guest, and logout actions still use servlets because those
-actions receive POST requests and create or destroy the HTTP session. That is
-separate from loading the study-spot data.
-## Authentication email setup
-
-Signup uses the JSP `login.jsp` page and sends a six-digit verification code before creating the user. Configure these environment variables in the Eclipse Tomcat server's **Arguments > Environment** tab:
-
-```text
-STUDYFINDER_SMTP_HOST=smtp.gmail.com
-STUDYFINDER_SMTP_PORT=587
-STUDYFINDER_SMTP_USER=your-email@gmail.com
-STUDYFINDER_SMTP_PASSWORD=your-gmail-app-password
-STUDYFINDER_SMTP_FROM=your-email@gmail.com
-```
-
-The SMTP account needs an app password; do not use the normal Gmail password. The database connection variables remain:
-
-```text
-STUDYFINDER_DB_URL=jdbc:mysql://127.0.0.1:3306/studyfinder?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-STUDYFINDER_DB_USER=root
-STUDYFINDER_DB_PASSWORD=your_mysql_password
-```
-
-# StudyFinder Backend
-
-## Requirements
-
-- Java
-- Maven
-- MySQL
-- MySQL Connector/J
-- Eclipse or another Java IDE
-
-## Database Setup
-
-1. Start MySQL.
-
-2a. From the project folder, run to create and delete tables:
-
-```bash
-mysql -u root -p < sql/schema.sql
-```
-
-2b. From the project folder, run to insert sample data:
-```bash
-mysql -u root -p < sql/sample_data.sql
-```
-2c. From the project folder, run to alter table:
-```bash
-mysql -u root -p < backend-v0.1/sql/migrations/alter_reports_add_wifi.sql
-```
-
-2d. If your database already existed before gift card values and building coordinates/photos were added, run these too (a fresh 2a/2b install already has them):
-```bash
-mysql -u root -p < backend-v0.1/sql/migrations/add_rewards_face_value_photo.sql
-mysql -u root -p < backend-v0.1/sql/migrations/add_building_location_photo.sql
-```
