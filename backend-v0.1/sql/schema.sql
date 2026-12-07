@@ -74,13 +74,14 @@ CREATE TABLE `study_spots` (
   `description` varchar(255) DEFAULT NULL,
   `is_active` tinyint DEFAULT NULL,
   `created_at` datetime DEFAULT NULL,
-  `latitude` decimal(9,6) DEFAULT NULL,
-  `longitude` decimal(9,6) DEFAULT NULL,
+  `latitude` decimal(18,15) DEFAULT NULL,
+  `longitude` decimal(18,15) DEFAULT NULL,
   `photo_path` varchar(255) DEFAULT NULL,
   `suggested_by` int DEFAULT NULL,
   `suggestion_status` varchar(10) DEFAULT NULL,
   PRIMARY KEY (`spot_id`),
   KEY `fk_study_spots_suggested_by` (`suggested_by`),
+  CONSTRAINT `fk_study_spots_building_id` FOREIGN KEY (`building_id`) REFERENCES `buildings` (`building_id`),
   CONSTRAINT `fk_study_spots_suggested_by` FOREIGN KEY (`suggested_by`) REFERENCES `students` (`user_id`)
 );
 
