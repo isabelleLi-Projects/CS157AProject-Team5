@@ -29,6 +29,13 @@ public class StudentHistoryDAO {
                 + " SELECT v.verified_at AS at, 'Rated a report' AS what, s.spot_name AS item, 2 AS points"
                 + " FROM verifies v JOIN reports r ON r.report_id = v.report_id"
                 + " JOIN study_spots s ON s.spot_id = r.spot_id WHERE v.user_id = ?"
+                // student adds a photo it updates their points activity section
+                + " UNION ALL"
+                + " SELECT p.uploaded_at, 'Added a photo', s.spot_name, 5"
+                + " FROM spot_photos p"
+                + " JOIN study_spots s ON s.spot_id = p.spot_id"
+                + " WHERE p.user_id = ?"
+                // student writes a review
                 + " UNION ALL"
                 + " SELECT rv.created_at, 'Wrote a review', s.spot_name, 5"
                 + " FROM reviews rv JOIN study_spots s ON s.spot_id = rv.spot_id WHERE rv.user_id = ?"
@@ -42,7 +49,8 @@ public class StudentHistoryDAO {
                 + " SELECT rd.redeemed_at, 'Redeemed a reward', rw.reward_name, -rd.points_spent"
                 + " FROM redeems rd JOIN rewards rw ON rw.reward_id = rd.reward_id WHERE rd.user_id = ?"
                 + ") e ORDER BY e.at DESC LIMIT 200";
-        return rows(sql, userId, 4);
+                
+        return rows(sql, userId, 5);
     }
 
     /**

@@ -13,7 +13,7 @@ import com.studyfinder.database.DatabaseConnection;
 
 /** Photos students add to study spots (table spot_photos, sql/migrations/add_spot_photos.sql). */
 public class SpotPhotoDAO {
-
+    public static final int PHOTO_POINTS = 5;
     // /** A student can have at most this many visible photos on one spot. */
     // public static final int MAX_PHOTOS_PER_STUDENT_PER_SPOT = 5;
 
@@ -29,6 +29,7 @@ public class SpotPhotoDAO {
         // String countSql = "SELECT COUNT(*) AS photos FROM spot_photos WHERE user_id = ? AND spot_id = ? AND is_visible = 1";
         String insertSql = "INSERT INTO spot_photos (spot_id, user_id, photo_path, uploaded_at, is_visible) "
                 + "VALUES (?, ?, ?, NOW(), 1)";
+        String pointsSql = "UPDATE students SET points = points + ? WHERE user_id = ?";
         String logSql = "INSERT INTO activity_logs (user_id, action_type, target_type, target_id, details, created_at) "
                 + "VALUES (?, 'add_photo', 'spot', ?, ?, NOW())";
 
@@ -41,6 +42,7 @@ public class SpotPhotoDAO {
                     PreparedStatement studentStmt = con.prepareStatement(studentSql);
                     // PreparedStatement countStmt = con.prepareStatement(countSql);
                     PreparedStatement insertStmt = con.prepareStatement(insertSql);
+                    PreparedStatement pointsStmt = con.prepareStatement(pointsSql);
                     PreparedStatement logStmt = con.prepareStatement(logSql)) {
                 spotStmt.setInt(1, spotId);
                 try (ResultSet rs = spotStmt.executeQuery()) {
@@ -62,9 +64,13 @@ public class SpotPhotoDAO {
                 insertStmt.setInt(2, userId);
                 insertStmt.setString(3, fileName);
                 insertStmt.executeUpdate();
+
+                pointsStmt.setInt(1, PHOTO_POINTS);
+                pointsStmt.setInt(2, userId);
+                pointsStmt.executeUpdate();
                 logStmt.setInt(1, userId);
                 logStmt.setInt(2, spotId);
-                logStmt.setString(3, "Added a photo to study spot " + spotId + ".");
+                logStmt.setString(3, "Added a photo to study spot " + spotId + " (+" + PHOTO_POINTS + " points).");                
                 logStmt.executeUpdate();
                 con.commit();
                 return null;

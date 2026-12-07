@@ -34,8 +34,8 @@
             current.id(), spotId, request.getParameter("photo"), "spot_photos", application.getRealPath("/assets/spot_photos")
         );
         if (error == null) {
-            response.sendRedirect(back + "&message=Thanks!+Your+photo+was+added.");
-        } else {
+            response.sendRedirect(back + "&message=Thanks!+Your+photo+was+added."+ "+You+earned+5+points.");
+        }else {
             response.sendRedirect(back + "&error=" + URLEncoder.encode(error, StandardCharsets.UTF_8));
         }
     } catch (Exception exception) {
