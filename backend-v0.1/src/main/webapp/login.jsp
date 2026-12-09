@@ -93,6 +93,6 @@
     window.authSuccess = "<%= js(success) %>";
     window.studyFinderContext = "<%= js(request.getContextPath()) %>";
   </script>
-  <script type="module" src="${pageContext.request.contextPath}/assets/index-DAvhurxs.js"></script>
+  <script type="module" src="${pageContext.request.contextPath}/assets/index-BDdY0fKm.js"></script>
 </body>
 </html>

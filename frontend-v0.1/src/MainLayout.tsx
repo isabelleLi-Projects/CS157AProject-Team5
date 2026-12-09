@@ -85,7 +85,7 @@ export default function MainLayout() {
         // Crowdedness from the latest report: Available / Moderate / Crowded
         || (activeFilter === 'Not Crowded' && spot.crowded === 'Available')
         || (activeFilter === 'Has Printer' && spot.tags.includes('Printers'))
-        || activeFilter === 'Recently Updated'
+        || (activeFilter === 'Recently Updated' && spot.updated !== 'No reports')
         || activeFilter === 'Near Me' &&
         userLocation !== null &&
       spot.latitude.trim() !== '' &&

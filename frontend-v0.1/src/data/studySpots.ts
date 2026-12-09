@@ -49,7 +49,7 @@ const context = window.studyFinderContext ?? ''
 
 const level = (value?: string): 'low' | 'med' | 'high' => {
   const text = (value ?? '').toLowerCase()
-  return text.includes('quiet') || text === 'low' || text === '1' ? 'low' : text.includes('high') || text === 'high' || text === '3' ? 'high' : 'med'
+  return text.includes('quiet') || text.includes('available') || text === 'low' || text === '1' ? 'low' : text.includes('high') || text === 'high' || text === '3' ? 'high' : 'med'
 }
 
 //getting the data from the jsp
