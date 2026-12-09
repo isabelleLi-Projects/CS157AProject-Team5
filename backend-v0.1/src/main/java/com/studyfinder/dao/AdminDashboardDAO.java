@@ -72,13 +72,16 @@ public class AdminDashboardDAO {
     }
 
     public List<Map<String, Object>> getReviews() throws SQLException {
-        return rows("SELECT rv.review_id id, CONCAT('Review of ', s.spot_name) label, u.full_name secondary, "
-                + "DATE_FORMAT(rv.created_at, '%Y-%m-%d %H:%i') meta, "
-                + "CASE WHEN rv.is_visible = 1 THEN 'Visible' ELSE 'Hidden' END status, "
-                + "rv.is_visible active "
-                + "FROM reviews rv JOIN study_spots s ON s.spot_id = rv.spot_id JOIN users u ON u.user_id = rv.user_id "
-                + "ORDER BY rv.created_at DESC LIMIT 100");
-    }
+        return rows("SELECT rv.review_id id, CONCAT('Review of ', s.spot_name) label, "
+            + "u.full_name secondary, rv.review_text details, "
+            + "DATE_FORMAT(rv.created_at, '%Y-%m-%d %H:%i') meta, "
+            + "CASE WHEN rv.is_visible = 1 THEN 'Visible' ELSE 'Hidden' END status, "
+            + "rv.is_visible active "
+            + "FROM reviews rv "
+            + "JOIN study_spots s ON s.spot_id = rv.spot_id "
+            + "JOIN users u ON u.user_id = rv.user_id "
+            + "ORDER BY rv.created_at DESC LIMIT 100");
+        }
 
     public List<Map<String, Object>> getUsers() throws SQLException {
         // Students can be deactivated (active is 1/0); administrators have active =
